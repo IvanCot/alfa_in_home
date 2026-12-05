@@ -90,7 +90,8 @@ export default function App() {
   const runAnalysis = async (
     proc: ProcessData,
     withLlm: boolean,
-    ctx: ComparisonContext
+    ctx: ComparisonContext,
+    apiKeyOverride?: string
   ) => {
     setAnalyzing(true);
     try {
@@ -99,7 +100,7 @@ export default function App() {
       const res = await analyzeApi({
         process: proc,
         use_llm: withLlm,
-        api_key: customApiKey,
+        api_key: apiKeyOverride ?? customApiKey,
         model: customModel,
         comparison_context: cleanCtx,
       });
@@ -435,9 +436,16 @@ export default function App() {
               scenario={scenario}
               comparisonContext={comparisonContext}
               evaluation={evaluation}
+              health={health}
               useLlm={useLlm}
               customApiKey={customApiKey}
               customModel={customModel}
+              onToggleLlm={(val, keyOverride) => {
+                setUseLlm(val);
+                if (asIsProcess) runAnalysis(asIsProcess, val, comparisonContext, keyOverride);
+              }}
+              onChangeApiKey={setCustomApiKey}
+              onChangeModel={setCustomModel}
             />
           )}
         </div>
