@@ -119,11 +119,17 @@ export function TopBar({
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
+            const tooltipDesc =
+              item.id === "analysis" && analysis
+                ? isNoChanges
+                  ? "Процесс уже оптимизирован — автоматизация этапов не требуется."
+                  : `Рекомендована автоматизация для ${actionableCount} из ${analysis.step_recommendations.length} этапов: факты, пороги и отклонённые альтернативы.`
+                : NAV_TOOLTIPS[item.id].desc;
             return (
               <InfoTooltip
                 key={item.id}
                 title={NAV_TOOLTIPS[item.id].title}
-                description={NAV_TOOLTIPS[item.id].desc}
+                description={tooltipDesc}
                 align="center"
                 widthClass="w-64"
               >

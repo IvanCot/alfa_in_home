@@ -312,7 +312,11 @@ export function StepInspectorDrawer({
           {recommendation.signals.slice(0, 2).map((sig) => (
             <div
               key={sig.code}
-              className="rounded-xl border border-[#E5E7EB] border-l-[3px] border-l-[#EF3124] bg-[#F9FAFB] px-3 py-2 text-[11px]"
+              className={`rounded-xl border border-[#E5E7EB] border-l-[3px] bg-[#F9FAFB] px-3 py-2 text-[11px] ${
+                recommendation.action_needed && sig.severity === "high"
+                  ? "border-l-[#EF3124]"
+                  : "border-l-[#F59E0B]"
+              }`}
             >
               <span className="font-bold text-[#111214]">{sig.title}: </span>
               <span className="text-[#6B7280]">{sig.fact}</span>

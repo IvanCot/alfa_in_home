@@ -82,6 +82,15 @@ export function AnalysisTab({
   const isOrgOnly = analysis.overall_verdict === "organizational_only";
   const isHybrid = analysis.mode_info.mode === "hybrid_llm";
 
+  const actionableCount = analysis.step_recommendations.filter((r) => r.action_needed).length;
+  const constrainedCount = analysis.step_recommendations.filter(
+    (r) => !r.action_needed && r.signals.length > 0
+  ).length;
+  const normalCount = Math.max(
+    0,
+    analysis.step_recommendations.length - actionableCount - constrainedCount
+  );
+
   const primaryPreset =
     analysis.scenarios.find((s) => s.key === "recommended") || analysis.scenarios[0];
 
@@ -149,6 +158,21 @@ export function AnalysisTab({
             <p className="text-sm leading-relaxed text-[#0B0D12]">
               {analysis.executive_summary}
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FCD6D2] bg-[#FFF4F2] px-2.5 py-0.5 tabular-nums text-[#B42318]">
+                <span className="h-2 w-2 rounded-full bg-[#EF3124]" />
+                К автоматизации · {actionableCount}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FEF5E7] px-2.5 py-0.5 tabular-nums text-[#92400E]">
+                <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+                Ручные / очереди · {constrainedCount}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-0.5 tabular-nums text-[#047857]">
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                Норма · {normalCount}
+              </span>
+            </div>
 
             {analysis.mode_info.fallback_reason && (
               <div className="rounded-xl border border-[#D97706]/30 bg-[#FEF5E7] px-3 py-2 text-xs text-[#92400E]">
@@ -247,8 +271,21 @@ export function AnalysisTab({
 
       {/* Step-by-Step Explainable Recommendations */}
       <div className="space-y-3">
-        {analysis.step_recommendations.map((rec, idx) => (
-          <div key={rec.step_id} className="fintech-card p-5">
+        {analysis.step_recommendations.map((rec, idx) => {
+          const stepStatus: "actionable" | "constrained" | "normal" = rec.action_needed
+            ? "actionable"
+            : rec.signals.length > 0
+            ? "constrained"
+            : "normal";
+          const borderAccent =
+            stepStatus === "actionable"
+              ? "border-l-[3px] border-l-[#EF3124]"
+              : stepStatus === "constrained"
+              ? "border-l-[3px] border-l-[#F59E0B]"
+              : "border-l-[3px] border-l-[#10B981]";
+
+          return (
+          <div key={rec.step_id} className={`fintech-card p-5 ${borderAccent}`}>
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E6E8EC] pb-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-code text-xs font-semibold text-[#898E9A]">
@@ -268,6 +305,30 @@ export function AnalysisTab({
                   }`}
                 >
                   {POLICY_SHORT[rec.automation_policy]}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    stepStatus === "actionable"
+                      ? "bg-[#FFF1EF] text-[#D9261A]"
+                      : stepStatus === "constrained"
+                      ? "bg-[#FEF5E7] text-[#B45309]"
+                      : "bg-[#ECFDF5] text-[#0A9E58]"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      stepStatus === "actionable"
+                        ? "bg-[#EF3124]"
+                        : stepStatus === "constrained"
+                        ? "bg-[#F59E0B]"
+                        : "bg-[#10B981]"
+                    }`}
+                  />
+                  {stepStatus === "actionable"
+                    ? "К автоматизации"
+                    : stepStatus === "constrained"
+                    ? "Только очереди"
+                    : "Норма"}
                 </span>
               </div>
 
@@ -321,7 +382,7 @@ export function AnalysisTab({
                         <div
                           key={sig.code}
                           className={`rounded-xl border border-[#E6E8EC] border-l-[3px] bg-[#F7F8FA] p-2.5 text-xs ${
-                            sig.severity === "high"
+                            rec.action_needed && sig.severity === "high"
                               ? "border-l-[#EF3124]"
                               : "border-l-[#D97706]"
                           }`}
@@ -429,7 +490,8 @@ export function AnalysisTab({
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

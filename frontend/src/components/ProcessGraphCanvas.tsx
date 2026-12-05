@@ -14,6 +14,7 @@ import type {
   EvaluationResult,
   ProblemSignal,
   StepEvaluation,
+  StepRecommendation,
 } from "../types";
 import { fmtMin, fmtSignedMin } from "../utils/format";
 import { InfoTooltip } from "./InfoTooltip";
@@ -281,24 +282,31 @@ export function ProcessGraphCanvas({
   if (!evaluation) return null;
 
   const signalsByStep = new Map<string, ProblemSignal[]>();
+  const recByStep = new Map<string, StepRecommendation>();
   if (analysis) {
     for (const rec of analysis.step_recommendations) {
       signalsByStep.set(rec.step_id, rec.signals);
+      recByStep.set(rec.step_id, rec);
     }
   }
 
-  let highStepCount = 0;
-  let medStepCount = 0;
+  let actionableStepCount = 0;
+  let constrainedStepCount = 0;
   for (const step of evaluation.steps) {
+    const rec = recByStep.get(step.step_id);
     const stepSignals = signalsByStep.get(step.step_id) || [];
-    if (stepSignals.some((s) => s.severity === "high")) {
-      highStepCount += 1;
-    } else if (stepSignals.some((s) => s.severity === "medium")) {
-      medStepCount += 1;
+    if (rec?.action_needed) {
+      actionableStepCount += 1;
+    } else if (stepSignals.length > 0) {
+      constrainedStepCount += 1;
     }
   }
-  const totalSignalSteps = highStepCount + medStepCount;
-  const cleanStepCount = Math.max(0, evaluation.steps.length - totalSignalSteps);
+  const cleanStepCount = Math.max(
+    0,
+    evaluation.steps.length - actionableStepCount - constrainedStepCount
+  );
+  const badgeCount =
+    actionableStepCount > 0 ? actionableStepCount : constrainedStepCount;
 
   const maxStepTotal = Math.max(
     ...evaluation.steps.map((s) =>
@@ -352,9 +360,13 @@ export function ProcessGraphCanvas({
     ports: { top?: boolean; bottom?: boolean; left?: boolean; right?: boolean }
   ) => {
     const selected = selectedStepId === step.step_id;
+    const rec = recByStep.get(step.step_id);
     const signals = signalsByStep.get(step.step_id) || [];
-    const hasHighSignal = signals.some((s) => s.severity === "high");
-    const hasMedSignal = signals.some((s) => s.severity === "medium");
+    const status: "actionable" | "constrained" | "normal" = rec?.action_needed
+      ? "actionable"
+      : signals.length > 0
+      ? "constrained"
+      : "normal";
 
     const asIsTotal = step.as_is_processing_min + step.as_is_waiting_min;
     const toBeTotal = step.to_be_processing_min + step.to_be_waiting_min;
@@ -363,10 +375,10 @@ export function ProcessGraphCanvas({
     let cardClasses =
       "border-white/[0.09] bg-[#191B20] hover:border-white/25 hover:-translate-y-0.5";
     if (heatmapOn) {
-      if (hasHighSignal) {
+      if (status === "actionable") {
         cardClasses =
           "border-[#EF3124]/35 bg-[#191B20] hover:border-[#EF3124]/55 hover:-translate-y-0.5";
-      } else if (hasMedSignal) {
+      } else if (status === "constrained") {
         cardClasses =
           "border-[#F59E0B]/35 bg-[#191B20] hover:border-[#F59E0B]/55 hover:-translate-y-0.5";
       } else {
@@ -392,9 +404,9 @@ export function ProcessGraphCanvas({
     const numStr = String(idx + 1).padStart(2, "0");
 
     const numBadgeClasses = heatmapOn
-      ? hasHighSignal
+      ? status === "actionable"
         ? "bg-white/[0.08] text-white ring-1 ring-[#EF3124]/50"
-        : hasMedSignal
+        : status === "constrained"
         ? "bg-white/[0.08] text-white ring-1 ring-[#F59E0B]/50"
         : "bg-white/[0.08] text-white ring-1 ring-[#10B981]/40"
       : selected
@@ -417,9 +429,9 @@ export function ProcessGraphCanvas({
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
             <div
               className={`h-[2px] w-full ${
-                hasHighSignal
+                status === "actionable"
                   ? "bg-[#EF3124]/70"
-                  : hasMedSignal
+                  : status === "constrained"
                   ? "bg-[#F59E0B]/70"
                   : "bg-[#10B981]/45"
               }`}
@@ -510,7 +522,9 @@ export function ProcessGraphCanvas({
                 <>
                   {visibleSignals.map((sig) => {
                     const dotColor =
-                      sig.severity === "high"
+                      status === "constrained"
+                        ? "#F59E0B"
+                        : sig.severity === "high"
                         ? "#EF3124"
                         : sig.severity === "medium"
                         ? "#F59E0B"
@@ -662,11 +676,11 @@ export function ProcessGraphCanvas({
                 <span className="hidden h-3 w-px bg-white/15 sm:inline-block" />
                 <span className="flex items-center gap-1.5 tabular-nums text-[#D1D5DB]">
                   <span className="h-2 w-2 rounded-full bg-[#EF3124]" />
-                  Критично · {highStepCount}
+                  К автоматизации · {actionableStepCount}
                 </span>
                 <span className="flex items-center gap-1.5 tabular-nums text-[#D1D5DB]">
                   <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
-                  Внимание · {medStepCount}
+                  Ручные / очереди · {constrainedStepCount}
                 </span>
                 <span className="flex items-center gap-1.5 tabular-nums text-[#9CA3AF]">
                   <span className="h-2 w-2 rounded-full bg-[#10B981]" />
@@ -758,30 +772,29 @@ export function ProcessGraphCanvas({
             title="Диагностика «Сигналы»"
             badge={heatmapOn ? "Вкл" : "Выкл"}
             badgeTone={heatmapOn ? "green" : "neutral"}
-            description="Деликатно подсвечивает проблемные этапы As-Is по порогам анализатора: узкие места по времени, очереди ожидания, ошибки, стоимость и рутину."
+            description="Согласованная с разделом «Анализ и технологии» подсветка этапов As-Is: отделяет шаги к автоматизации от защищённых ручных этапов и нормы."
             align="right"
             widthClass="w-[320px] sm:w-[356px]"
             items={[
               {
                 dotColor: "#EF3124",
-                label: "Критично",
-                value: `${highStepCount} эт.`,
+                label: "К автоматизации",
+                value: `${actionableStepCount} эт.`,
                 detail:
-                  "Работа ≥20% цикла (или ≥15 мин), очередь ≥60 мин / ≥35%, ошибки ≥5% или затраты этапа ≥100 тыс. ₽/мес.",
+                  "Есть проблемные сигналы и рекомендовано внедрение технологии (соответствует счётчику на вкладке «Анализ и технологии»).",
               },
               {
                 dotColor: "#F59E0B",
-                label: "Внимание",
-                value: `${medStepCount} эт.`,
+                label: "Ручные / только очереди",
+                value: `${constrainedStepCount} эт.`,
                 detail:
-                  "Очередь ≥15 мин (wait/active ≥2×), ошибки 2,5–5% или рутинная ручная операция с allow.",
+                  "Есть сигналы (например, очереди ожидания), но автоматизация не применяется (manual_only и др.); возможны орг. меры по очередям.",
               },
               {
                 dotColor: "#10B981",
                 label: "Норма",
                 value: `${cleanStepCount} эт.`,
-                detail:
-                  "Явных проблем не найдено; карточки приглушаются, чтобы фокус оставался на узких местах.",
+                detail: "Проблем не выявлено, изменения не требуются.",
               },
             ]}
             footer="Кликните кнопку, чтобы включить или выключить подсветку на графе. Нажатие на узел откроет разбор справа."
@@ -792,8 +805,10 @@ export function ProcessGraphCanvas({
               aria-pressed={heatmapOn}
               className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                 heatmapOn
-                  ? totalSignalSteps > 0
+                  ? actionableStepCount > 0
                     ? "border-[#EF3124]/45 bg-[#EF3124]/14 text-[#FCA5A5] hover:bg-[#EF3124]/22"
+                    : constrainedStepCount > 0
+                    ? "border-[#F59E0B]/45 bg-[#F59E0B]/14 text-[#FCD34D] hover:bg-[#F59E0B]/22"
                     : "border-[#10B981]/40 bg-[#10B981]/12 text-[#6EE7B7] hover:bg-[#10B981]/20"
                   : "border-white/10 bg-white/[0.04] text-[#9CA3AF] hover:border-white/20 hover:text-white"
               }`}
@@ -804,13 +819,15 @@ export function ProcessGraphCanvas({
                 <span
                   className={`rounded-full px-1.5 py-0.5 tabular-nums text-[10px] font-bold leading-none ${
                     heatmapOn
-                      ? totalSignalSteps > 0
+                      ? actionableStepCount > 0
                         ? "bg-[#EF3124]/25 text-[#FECACA]"
+                        : constrainedStepCount > 0
+                        ? "bg-[#F59E0B]/25 text-[#FDE68A]"
                         : "bg-[#10B981]/20 text-[#6EE7B7]"
                       : "bg-white/10 text-[#9CA3AF]"
                   }`}
                 >
-                  {totalSignalSteps}
+                  {badgeCount}
                 </span>
               )}
               <Info className="h-3 w-3 opacity-70" />
