@@ -26,6 +26,7 @@ import {
   type ToBeScenario,
 } from "../types";
 import { fmtHours, fmtMin, fmtRub } from "../utils/format";
+import { ChatMarkdown } from "./ChatMarkdown";
 import { InfoTooltip } from "./InfoTooltip";
 
 interface LabTabProps {
@@ -783,13 +784,17 @@ export function LabTab({
                     className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
                         m.role === "user"
-                          ? "bg-[#0B0D12] text-white"
+                          ? "whitespace-pre-wrap bg-[#0B0D12] text-white"
                           : "border border-[#E6E8EC] bg-white text-[#0B0D12] shadow-xs"
                       }`}
                     >
-                      {m.content}
+                      {m.role === "assistant" ? (
+                        <ChatMarkdown content={m.content} />
+                      ) : (
+                        m.content
+                      )}
                     </div>
                   </div>
                 ))}
