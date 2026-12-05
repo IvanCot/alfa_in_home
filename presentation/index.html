@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Process Architect — Make no Mistakes · Hack iN Home 2026</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/themes/tokyo-night.css">
+<link rel="stylesheet" href="assets/animations/animations.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body class="mnm-deck" data-theme="tokyo-night" data-themes="tokyo-night,dracula,blueprint" data-transition="fade">
+
+<div class="deck">
+
+  <!-- 01. COVER -->
+  <section class="slide is-active">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-orb mnm-orb-blue"></div>
+    <div class="mnm-fx-bg" data-fx="knowledge-graph"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="Make no Mistakes">Hack iN Home 2026 · АО «Альфа-Банк»</span>
+      <span class="mnm-snum">01 / 11</span>
+    </div>
+
+    <div class="mnm-cover-grid">
+      <div>
+        <div class="mnm-eyebrow" data-anim="fade-down">Кейс · АО «Альфа-Банк»</div>
+        <h1 class="mnm-h1" data-anim="rise-in">
+          AI Process <span class="mnm-grad">Architect</span>
+        </h1>
+        <p class="mnm-lede" data-anim="fade-up" style="font-size:27px;line-height:1.48;">
+          ИИ-архитектор бизнес-процессов: превращает описание процесса в живой граф <strong style="color:#fff">As&#8209;Is</strong>, доказательно выбирает технологии автоматизации и точно рассчитывает эффект <strong style="color:#fff">To&#8209;Be</strong>.
+        </p>
+
+        <div class="mnm-cover-team" data-anim="fade-up">
+          <div>
+            <div class="mnm-cover-team-label">Команда</div>
+            <div class="mnm-cover-team-name">Make no <span class="mnm-grad">Mistakes</span></div>
+          </div>
+        </div>
+      </div>
+
+      <img src="team/logo.jpg" class="mnm-logo-hero" alt="Логотип команды Make no Mistakes" data-anim="zoom-pop">
+    </div>
+  </section>
+
+  <!-- 02. PROBLEM & CONTEXT INTRODUCTION -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">О задаче</span>
+      <span class="mnm-snum">02 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Введение · Зачем это бизнесу</div>
+    <h2 class="mnm-h2" data-anim="rise-in">От сырого описания процесса — к <span class="mnm-grad">точному плану To&#8209;Be</span></h2>
+
+    <div class="mnm-grid-3" data-anim="stagger-list" style="margin-top:20px;">
+      <div class="mnm-card mnm-card-red" style="padding:26px 28px;">
+        <div class="mnm-step-num">01 · Проблема</div>
+        <div class="mnm-card-title">Дорогой и слепой аудит</div>
+        <p class="mnm-card-body">Ручной разбор процессов занимает дни, а попытка просто отдать задачу в ИИ даёт ошибки в цифрах, игнорирует запреты и предлагает ИИ там, где он не нужен.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-green" style="padding:26px 28px;">
+        <div class="mnm-step-num" style="color:#6ee7b7;">02 · Решение</div>
+        <div class="mnm-card-title">AI Process Architect</div>
+        <p class="mnm-card-body">За секунды строит граф процесса, математически находит реальные узкие места, подбирает минимально достаточную технологию и точно считает эффект в деньгах и часах.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-blue" style="padding:26px 28px;">
+        <div class="mnm-step-num" style="color:#93c5fd;">03 · Что на вход</div>
+        <div class="mnm-card-title">Описание процесса</div>
+        <p class="mnm-card-body">Принимает JSON, таблицу CSV или обычный текст процесса: этапы, время работы и ожидания, процент ошибок, ставки и ограничения (<code>manual_only</code>, <code>human_review</code>).</p>
+      </div>
+    </div>
+
+    <div class="mnm-card" data-anim="fade-up" style="margin-top:20px;padding:18px 26px;">
+      <p class="mnm-card-body" style="font-size:20px;color:#fff;">
+        <strong style="color:#93c5fd;">Ключевая идея:</strong> мы разделили систему на <strong>точную математику</strong> (цифры, пороги, KPI) и <strong>точечный ИИ</strong> (пояснения, разбор текста процесса и чат).
+      </p>
+    </div>
+  </section>
+
+  <!-- 03. ARCHITECTURE: MATH IS ORDERS OF MAGNITUDE CHEAPER THAN AI -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-blue"></div>
+    <div class="mnm-fx-bg" data-fx="neural-net"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Архитектура и роль ИИ</span>
+      <span class="mnm-snum">03 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Математика кратно дешевле ИИ</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Где работает <span class="mnm-grad-cool">математика</span>, а где <span class="mnm-grad">ИИ</span></h2>
+
+    <div class="mnm-arch-flow" data-anim="stagger-list" style="margin-top:16px;">
+      <div class="mnm-card" style="padding:18px 20px;">
+        <div style="font-size:13px;color:var(--text-3);font-weight:700;letter-spacing:0.08em;">FRONTEND</div>
+        <div class="mnm-card-title" style="margin-top:4px;font-size:20px;">React + TS</div>
+        <p class="mnm-card-body" style="font-size:16px;">Граф As-Is / To-Be, лаборатория, KPI, чат, экспорт PDF/JSON.</p>
+      </div>
+      <div class="mnm-arch-arrow">→</div>
+      <div class="mnm-card mnm-card-green" style="padding:18px 20px;">
+        <div style="font-size:13px;color:#6ee7b7;font-weight:700;letter-spacing:0.08em;">ДЕТЕРМИНИРОВАННОЕ ЯДРО</div>
+        <div class="mnm-card-title" style="margin-top:4px;font-size:20px;">Python / FastAPI</div>
+        <p class="mnm-card-body" style="font-size:16px;"><strong>0 ₽ · &lt;10 мс · без погрешностей.</strong> Граф, пороги, KPI, деньги, выбор технологий.</p>
+      </div>
+      <div class="mnm-arch-arrow">→</div>
+      <div class="mnm-card mnm-card-red" style="padding:18px 20px;">
+        <div style="font-size:13px;color:#fecaca;font-weight:700;letter-spacing:0.08em;">ТОЧЕЧНЫЙ ИИ</div>
+        <div class="mnm-card-title" style="margin-top:4px;font-size:20px;">ИИ</div>
+        <p class="mnm-card-body" style="font-size:16px;">Только там, где нужен язык: формулировки аргументов, разбор текста процесса и чат.</p>
+      </div>
+      <div class="mnm-arch-arrow">→</div>
+      <div class="mnm-card mnm-card-blue" style="padding:18px 20px;">
+        <div style="font-size:13px;color:#93c5fd;font-weight:700;letter-spacing:0.08em;">POST-FILTER</div>
+        <div class="mnm-card-title" style="margin-top:4px;font-size:20px;">Guardrails</div>
+        <p class="mnm-card-body" style="font-size:16px;">Блокирует запрещённые правки и откатывается к ядру при сбое API.</p>
+      </div>
+    </div>
+
+    <div class="mnm-split-even" data-anim="fade-up" style="margin-top:18px;">
+      <div class="mnm-card mnm-card-green" style="padding:20px 24px;">
+        <div class="mnm-card-title" style="color:#6ee7b7;font-size:20px;">Почему база — чистая математика</div>
+        <p class="mnm-card-body" style="font-size:18px;">Точный математический расчёт стоит <strong>0 токенов</strong>, работает за миллисекунды, не накапливает ошибок округления и даёт одинаковый проверяемый результат — в отличие от дорогих и нестабильных ИИ-вызовов.</p>
+      </div>
+      <div class="mnm-card mnm-card-red" style="padding:20px 24px;">
+        <div class="mnm-card-title" style="color:#fecaca;font-size:20px;">Жёсткие рамки для ИИ</div>
+        <p class="mnm-card-body" style="font-size:18px;">ИИ <strong>никогда не считает деньги и время</strong> и не отменяет <code>manual_only</code>. Без API-ключа продукт остаётся полностью рабочим на детерминированном ядре.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. DIAGNOSTIC THRESHOLDS: WHAT & WHY -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-amber"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Пороги диагностики</span>
+      <span class="mnm-snum">04 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Инженерные правила детерминированного ядра</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Какие пороги используем — и <span class="mnm-grad">почему именно они</span></h2>
+
+    <div class="mnm-grid-3" data-anim="stagger-list" style="margin-top:14px;">
+      <div class="mnm-card mnm-card-red" style="padding:22px 24px;">
+        <div class="mnm-kpi-num" style="font-size:38px;color:#ff8a80;">≥ 20% / 15 мин</div>
+        <div class="mnm-card-title" style="margin-top:10px;font-size:20px;">Трудоёмкий этап</div>
+        <p class="mnm-card-body" style="font-size:17px;">Доля ≥ 20% общего времени или ≥ 15 мин работы. Отсекает мелкие шаги, автоматизация которых не ускорит весь цикл.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-amber" style="padding:22px 24px;">
+        <div class="mnm-kpi-num" style="font-size:38px;color:#fcd34d;">≥ 25% / wait ≥ 2×</div>
+        <div class="mnm-card-title" style="margin-top:10px;font-size:20px;">Очередь ожидания</div>
+        <p class="mnm-card-body" style="font-size:17px;">Ожидание ≥ 25% цикла или в 2+ раза дольше самой работы. Сигнал лечить передачу и маршрутизацию, а не переписывать шаг.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-blue" style="padding:22px 24px;">
+        <div class="mnm-kpi-num" style="font-size:38px;color:#93c5fd;">≥ 5% / ≥ 2,5%</div>
+        <div class="mnm-card-title" style="margin-top:10px;font-size:20px;">Высокий уровень ошибок</div>
+        <p class="mnm-card-body" style="font-size:17px;">≥ 5% ошибок на любом этапе или от 2,5% на ручном шаге дольше 5 мин. Сигнал ручного ввода и необходимости автопроверок до отправки.</p>
+      </div>
+    </div>
+
+    <div class="mnm-split-even" data-anim="fade-up" style="margin-top:16px;">
+      <div class="mnm-card" style="padding:20px 26px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
+          <span class="mnm-card-title" style="margin:0;font-size:20px;">Экономический фильтр</span>
+          <span style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#4ade80;">≥ 100 000 ₽/мес</span>
+        </div>
+        <p class="mnm-card-body" style="margin-top:8px;font-size:17px;">Если ручной труд на этапе стоит меньше — внедрение и поддержка не окупятся. Предотвращает «автоматизацию ради галочки».</p>
+      </div>
+
+      <div class="mnm-card mnm-card-green" style="padding:20px 26px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
+          <span class="mnm-card-title" style="margin:0;color:#6ee7b7;font-size:20px;">Фильтр оптимального процесса</span>
+          <span style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#6ee7b7;">≤ 1,5 мин · сервис</span>
+        </div>
+        <p class="mnm-card-body" style="margin-top:8px;font-size:17px;">Сервисные этапы с минимальным временем и ошибками (как в <code>P003</code>) честно получают статус <strong>«Изменения не нужны»</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. HOW RATIONALES ARE BUILT -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Принцип работы и обоснования</span>
+      <span class="mnm-snum">05 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Как формируется каждая рекомендация</div>
+    <h2 class="mnm-h2" data-anim="rise-in">От факта к <span class="mnm-grad">доказанному обоснованию</span></h2>
+
+    <div class="mnm-grid-4" data-anim="stagger-list" style="margin-top:20px;">
+      <div class="mnm-card" style="padding:22px 22px;">
+        <div class="mnm-step-num">01</div>
+        <div class="mnm-card-title" style="font-size:20px;">Факты этапа</div>
+        <p class="mnm-card-body" style="font-size:17px;">Считаем долю работы и ожидания, <code>wait/active</code>, стоимость в ₽/мес и уровень ошибок из исходного JSON.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-amber" style="padding:22px 22px;">
+        <div class="mnm-step-num" style="color:#fcd34d;">02</div>
+        <div class="mnm-card-title" style="font-size:20px;">Политика и сигналы</div>
+        <p class="mnm-card-body" style="font-size:17px;">Сначала проверяем <code>manual_only</code> / <code>human_review</code>, затем сопоставляем метрики с порогами.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-blue" style="padding:22px 22px;">
+        <div class="mnm-step-num" style="color:#93c5fd;">03</div>
+        <div class="mnm-card-title" style="font-size:20px;">Матрица технологий</div>
+        <p class="mnm-card-body" style="font-size:17px;">Выбираем самый дешёвый рабочий инструмент: сначала <em>Правила/API</em> или <em>Шаблоны</em>, а <em>LLM</em> подключаем только там, где без него реально не обойтись.</p>
+      </div>
+
+      <div class="mnm-card mnm-card-green" style="padding:22px 22px;">
+        <div class="mnm-step-num" style="color:#6ee7b7;">04</div>
+        <div class="mnm-card-title" style="font-size:20px;">Аргумент + риски</div>
+        <p class="mnm-card-body" style="font-size:17px;">Фиксируем, почему отклонены альтернативы, какое нужно допущение и какой контроль человека обязателен.</p>
+      </div>
+    </div>
+
+    <div class="mnm-card mnm-card-red" data-anim="fade-up" style="margin-top:20px;padding:18px 26px;">
+      <p class="mnm-card-body" style="font-size:19px;color:#fff;">
+        <strong>Итог:</strong> бизнес получает не «совет нейросети», а проверяемую цепочку: <code>Факт → Порог → Технология → Отклонённые варианты → Допущение</code>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 06. DEMO 1: LIVE GRAPH & SIGNALS (VIDEO) -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Демонстрация · Граф процесса</span>
+      <span class="mnm-snum">06 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Живая демонстрация · As&#8209;Is и To&#8209;Be</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Интерактивный граф и <span class="mnm-grad">сигналы узких мест</span></h2>
+
+    <div class="mnm-split">
+      <div class="mnm-card" data-anim="fade-left">
+        <ul class="mnm-list">
+          <li><span class="mnm-bullet"></span><span><strong>Переключение As&#8209;Is / To&#8209;Be:</strong> мгновенно видно, какие этапы изменились и сколько минут ушло из цикла.</span></li>
+          <li><span class="mnm-bullet amber"></span><span><strong>Согласованные сигналы:</strong> красный — <em>к автоматизации</em>, янтарный — <em>ручные / очереди</em>, зелёный — <em>норма</em>.</span></li>
+          <li><span class="mnm-bullet green"></span><span><strong>Правки на месте:</strong> клик по узлу подсвечивает переходы и открывает инспектор этапа с защитой политик.</span></li>
+        </ul>
+      </div>
+
+      <div class="mnm-shot" data-anim="fade-right">
+        <div class="mnm-shot-bar">
+          <span class="mnm-dots"><span></span><span></span><span></span></span>
+          <span>Граф процесса · P001 As&#8209;Is → To&#8209;Be</span>
+          <span class="mnm-live-badge">DEMO</span>
+        </div>
+        <div class="mnm-video-wrap">
+          <video class="mnm-video" src="videos/01_graph.mp4" poster="screenshots/01_graph_to_be.png" autoplay loop muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. DEMO 2: EXPLAINABLE ANALYSIS (VIDEO) -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-blue"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Демонстрация · Объяснимый анализ</span>
+      <span class="mnm-snum">07 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Живая демонстрация · Выбор технологий</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Почему эта технология — и <span class="mnm-grad-cool">почему не LLM везде</span></h2>
+
+    <div class="mnm-split reverse">
+      <div class="mnm-shot" data-anim="fade-left">
+        <div class="mnm-shot-bar">
+          <span class="mnm-dots"><span></span><span></span><span></span></span>
+          <span>Вкладка «Анализ» · Разбор этапов</span>
+          <span class="mnm-live-badge">DEMO</span>
+        </div>
+        <div class="mnm-video-wrap">
+          <video class="mnm-video" src="videos/02_analysis.mp4" poster="screenshots/03_analysis.png" autoplay loop muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px;" data-anim="fade-right">
+        <div class="mnm-card">
+          <ul class="mnm-list">
+            <li><span class="mnm-bullet blue"></span><span><strong>Факты → Сигналы → Риски:</strong> каждая рекомендация опирается на конкретные метрики и раскрытые пороги.</span></li>
+            <li><span class="mnm-bullet"></span><span><strong>Матрица альтернатив:</strong> явно видно, почему выбраны <em>Правила и API</em>, а дорогие LLM отклонены.</span></li>
+          </ul>
+        </div>
+        <div class="mnm-card mnm-card-green">
+          <div class="mnm-card-title" style="color:#6ee7b7;">Проверка на оптимальном P003</div>
+          <p class="mnm-card-body">Для процесса с циклом <strong>6,3 мин</strong> система честно выдаёт вердикт <strong>«Изменения не нужны»</strong> — без искусственной автоматизации.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. DEMO 3: KPI & SCENARIO COMPARISON (VIDEO) -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-green"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Демонстрация · Метрики и сценарии</span>
+      <span class="mnm-snum">08 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Живая демонстрация · Экономика и TCO</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Прозрачный расчёт <span class="mnm-grad-cool">«До / После»</span> и сравнение</h2>
+
+    <div class="mnm-split">
+      <div style="display:flex;flex-direction:column;gap:14px;" data-anim="fade-left">
+        <div class="mnm-card" style="padding:18px 24px;">
+          <div class="mnm-kpi-num" style="font-size:46px;"><span class="counter" data-to="248">248</span> <span style="font-size:22px;color:var(--text-2);">мин</span></div>
+          <div class="mnm-kpi-label">Цикл To-Be (было 313 мин · −20,8%)</div>
+        </div>
+        <div class="mnm-card mnm-card-green" style="padding:18px 24px;">
+          <div class="mnm-kpi-num" style="font-size:46px;color:#4ade80;"><span class="counter" data-to="520">520</span> 000 <span style="font-size:22px;">₽/мес</span></div>
+          <div class="mnm-kpi-label">Условная экономия труда (не чистый ROI)</div>
+        </div>
+        <div class="mnm-card mnm-card-blue" style="padding:18px 24px;">
+          <div class="mnm-kpi-num" style="font-size:46px;"><span class="counter" data-to="433">433</span><span style="font-size:26px;">,33</span> <span style="font-size:22px;color:var(--text-2);">ч/мес</span></div>
+          <div class="mnm-kpi-label">Сравнение «Без ИИ» vs «Гибрид» + TCO</div>
+        </div>
+      </div>
+
+      <div class="mnm-shot" data-anim="fade-right">
+        <div class="mnm-shot-bar">
+          <span class="mnm-dots"><span></span><span></span><span></span></span>
+          <span>Сравнение сценариев · Пересчёт KPI и TCO</span>
+          <span class="mnm-live-badge">DEMO</span>
+        </div>
+        <div class="mnm-video-wrap">
+          <video class="mnm-video" src="videos/03_comparison.mp4" poster="screenshots/04_comparison.png" autoplay loop muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09. DEMO 4: LAB, CHAT, MULTI-IMPORT (VIDEO) -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Демонстрация · Лаборатория и чат</span>
+      <span class="mnm-snum">09 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Выход за рамки базового MVP</div>
+    <h2 class="mnm-h2" data-anim="rise-in">Лаборатория, <span class="mnm-grad">Чат и мульти-импорт</span></h2>
+
+    <div class="mnm-split reverse">
+      <div class="mnm-shot" data-anim="fade-left">
+        <div class="mnm-shot-bar">
+          <span class="mnm-dots"><span></span><span></span><span></span></span>
+          <span>Объединение этапов + Чат с Markdown</span>
+          <span class="mnm-live-badge">DEMO</span>
+        </div>
+        <div class="mnm-video-wrap">
+          <video class="mnm-video" src="videos/04_lab_chat.mp4" poster="screenshots/05_lab_merge.png" autoplay loop muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+
+      <div class="mnm-card" data-anim="fade-right">
+        <ul class="mnm-list">
+          <li><span class="mnm-bullet"></span><span><strong>Гибкое объединение шагов:</strong> отдельный <code>%</code> сокращения для 1-го и 2-го этапа, правило очередей и предпросмотр без правки As&#8209;Is.</span></li>
+          <li><span class="mnm-bullet blue"></span><span><strong>Чат с Markdown:</strong> отвечает таблицами и списками по фактам процесса; без ключа честно предлагает подключить ключ ИИ.</span></li>
+          <li><span class="mnm-bullet green"></span><span><strong>Импорт и экспорт:</strong> загрузка JSON, <strong>CSV</strong> и <strong>свободного текста</strong>; выгрузка <code>to_be.json</code> и PDF-отчёта.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. VERIFICATION DATASET (06:00) & AUTOTESTS -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-green"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Проверка и контрольный датасет</span>
+      <span class="mnm-snum">10 / 11</span>
+    </div>
+
+    <div class="mnm-eyebrow" data-anim="fade-down">Готовность к незнакомым данным</div>
+    <h2 class="mnm-h2" data-anim="rise-in"><span class="mnm-grad-cool">38 / 38 автотестов</span> и контрольный датасет</h2>
+
+    <div class="mnm-split-even" data-anim="stagger-list">
+      <div class="mnm-card mnm-card-amber">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span class="mnm-card-title" style="margin:0;color:#fcd34d;">Проверочный датасет (06.12 · 06:00)</span>
+          <span class="mnm-tag" style="padding:4px 12px;font-size:13px;">Слот под 06:00</span>
+        </div>
+        <table class="mnm-table">
+          <tbody>
+            <tr><th>Процесс</th><td>TODO: название из датасета 06:00</td></tr>
+            <tr><th>Структура As-Is</th><td>TODO: этапов · работа + ожидание = цикл</td></tr>
+            <tr><th>Вердикт анализа</th><td>TODO: к автоматизации / ручные / норма</td></tr>
+            <tr><th>Эффект To-Be</th><td>TODO: сокращение цикла и условная экономия</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mnm-card mnm-card-green">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span class="mnm-card-title" style="margin:0;color:#6ee7b7;">Уже подтверждено тестами</span>
+          <span style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:#4ade80;">38 passed</span>
+        </div>
+        <ul class="mnm-list">
+          <li><span class="mnm-bullet green"></span><span><strong>21 тест (P01–P16):</strong> все публичные сценарии, точная сверка с <code>expected_public_metrics.json</code>.</span></li>
+          <li><span class="mnm-bullet blue"></span><span><strong>11 тестов (LLM & Guardrails):</strong> <code>P001</code>–<code>P003</code>, защита <code>manual_only</code>, <code>human_control</code>, fallback.</span></li>
+          <li><span class="mnm-bullet amber"></span><span><strong>Новый 8-шаговый процесс:</strong> «Подключение торгового эквайринга» (339 мин) — разобран без зашитых правил.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. TEAM SLIDE (MANDATORY LAST SLIDE: TEAM BANNER SEPARATE FROM MEMBERS, NO GROUPS) -->
+  <section class="slide">
+    <div class="mnm-orb mnm-orb-red"></div>
+    <div class="mnm-orb mnm-orb-blue"></div>
+    <div class="mnm-fx-bg" data-fx="constellation"></div>
+    <div class="mnm-topbar">
+      <span class="mnm-brand"><img src="team/logo.jpg" class="mnm-mini-logo" alt="">Состав команды</span>
+      <span class="mnm-snum">11 / 11</span>
+    </div>
+
+    <div class="mnm-team-banner" data-anim="fade-down">
+      <div class="mnm-team-banner-left">
+        <img src="team/logo.jpg" class="mnm-team-banner-logo" alt="Make no Mistakes">
+        <div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fecaca;">Команда · Hack iN Home 2026</div>
+          <div style="font-size:40px;font-weight:800;line-height:1.08;color:#ffffff;">Make no <span class="mnm-grad">Mistakes</span></div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:20px;font-weight:800;color:#ffffff;">AI Process Architect</div>
+        <div style="font-family:var(--font-mono);font-size:15px;color:#fecaca;margin-top:4px;">github.com/IvanCot/alfa_in_home</div>
+      </div>
+    </div>
+
+    <div class="mnm-members-row" data-anim="stagger-list">
+      <div class="mnm-member-card">
+        <img src="team/yaroslav.jpg" class="mnm-avatar" alt="Лосев Ярослав">
+        <div>
+          <div class="mnm-member-name">Лосев Ярослав</div>
+          <p class="mnm-member-uni">Финансовый университет при Правительстве РФ</p>
+        </div>
+      </div>
+
+      <div class="mnm-member-card">
+        <img src="team/ivan.jpg" class="mnm-avatar" alt="Петров Иван">
+        <div>
+          <div class="mnm-member-name">Петров Иван</div>
+          <p class="mnm-member-uni">Финансовый университет при Правительстве РФ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="mnm-hint">← → слайды · F полный экран · O обзор · T тема</div>
+
+<script src="assets/runtime.js"></script>
+<script src="assets/animations/fx-runtime.js"></script>
+<script>
+  // Keep slide demo videos playing smoothly only on the active slide
+  (function () {
+    function syncVideos() {
+      document.querySelectorAll('.slide').forEach(function (slide) {
+        var active = slide.classList.contains('is-active');
+        slide.querySelectorAll('video').forEach(function (v) {
+          if (active) {
+            v.currentTime = 0;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          } else {
+            v.pause();
+          }
+        });
+      });
+    }
+    var obs = new MutationObserver(syncVideos);
+    document.querySelectorAll('.slide').forEach(function (s) {
+      obs.observe(s, { attributes: true, attributeFilter: ['class'] });
+    });
+    window.addEventListener('hashchange', syncVideos);
+    syncVideos();
+  })();
+</script>
+</body>
+</html>
