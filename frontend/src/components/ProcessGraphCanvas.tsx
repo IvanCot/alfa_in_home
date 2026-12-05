@@ -785,7 +785,7 @@ export function ProcessGraphCanvas({
               },
               {
                 dotColor: "#F59E0B",
-                label: "Ручные / только очереди",
+                label: "Ручные / очереди",
                 value: `${constrainedStepCount} эт.`,
                 detail:
                   "Автоматизация не применяется. Возможны меры по сокращению очередей.",
@@ -861,8 +861,8 @@ export function ProcessGraphCanvas({
 
         {hasDefaultSampleScenario && (
           <InfoTooltip
-            title="Эталонный сценарий P001"
-            description="Контрольный To-Be из набора P001."
+            title="Демо To-Be"
+            description="Контрольный сценарий To-Be для текущего процесса."
             align="left"
             widthClass="w-64"
           >
@@ -883,7 +883,7 @@ export function ProcessGraphCanvas({
         {analysis?.scenarios.map((preset) => (
           <InfoTooltip
             key={preset.key}
-            title={preset.label}
+            title={fmtScenarioLabel(preset)}
             description={preset.description}
             align="left"
             widthClass="w-72"
@@ -904,7 +904,7 @@ export function ProcessGraphCanvas({
 
         {activePresetKey === "custom" && (
           <span className="rounded-lg bg-[#EF3124]/20 px-2.5 py-1 font-semibold text-[#FCA5A5]">
-            Свой сценарий
+            Свой To-Be
           </span>
         )}
       </div>
@@ -960,7 +960,7 @@ export function ProcessGraphCanvas({
               {/* Start Anchor above Step 01 (left col) */}
               <div className="grid grid-cols-[1fr_64px_1fr]">
                 <div className="flex flex-col items-center">
-                  <TerminalNode kind="start" label="Старт" sublabel="Вход заявки" />
+                  <TerminalNode kind="start" label="Старт" sublabel="Вход" />
                   <GraphEdge
                     direction="down"
                     active={isEdgeActive(undefined, evaluation.steps[0]?.step_id)}
@@ -1119,7 +1119,7 @@ export function ProcessGraphCanvas({
 
             {/* Mobile Vertical 1-Column Graph */}
             <div className="flex flex-col items-center md:hidden">
-              <TerminalNode kind="start" label="Старт" sublabel="Вход заявки" />
+              <TerminalNode kind="start" label="Старт" sublabel="Вход" />
               <GraphEdge
                 direction="down"
                 active={isEdgeActive(undefined, evaluation.steps[0]?.step_id)}

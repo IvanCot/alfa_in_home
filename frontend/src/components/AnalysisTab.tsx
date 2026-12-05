@@ -353,7 +353,7 @@ export function AnalysisTab({
 
 function getStepStatus(rec: StepRecommendation) {
   if (rec.action_needed) return { label: "К автоматизации", className: "text-[#B42318]" };
-  if (rec.signals.length > 0) return { label: "Только очереди", className: "text-[#92400E]" };
+  if (rec.signals.length > 0) return { label: "Ручные / очереди", className: "text-[#92400E]" };
   return { label: "Норма", className: "text-[#047857]" };
 }
 

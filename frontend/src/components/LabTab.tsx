@@ -16,6 +16,7 @@ import { chatApi } from "../api";
 import {
   ACTION_TYPE_LABELS,
   POLICY_LABELS,
+  POLICY_SHORT,
   type ChatMessage,
   type ComparisonContext,
   type EvaluationResult,
@@ -359,7 +360,7 @@ export function LabTab({
             </button>
           </InfoTooltip>
           <InfoTooltip
-            title="Диалог с процессом"
+            title="Чат по процессу"
             description="Вопросы к LLM по показателям, рискам и ограничениям процесса."
             align="left"
             widthClass="w-72"
@@ -418,13 +419,13 @@ export function LabTab({
                         {st.name}
                       </span>
                       <span className="rounded-full border border-[#E6E8EC] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#5C606B]">
-                        {st.automation_policy}
+                        {POLICY_SHORT[st.automation_policy]}
                       </span>
                     </div>
                     <div className="mt-1 text-[11px] text-[#5C606B]">
                       {st.role} · {ACTION_TYPE_LABELS[st.action_type]} ·{" "}
                       <span className="tabular-nums font-semibold text-[#0B0D12]">
-                        раб {fmtMin(st.processing_min)}м / ож {fmtMin(st.waiting_min)}м
+                        работа {fmtMin(st.processing_min)} мин · ожидание {fmtMin(st.waiting_min)} мин
                       </span>
                     </div>
                   </div>
@@ -524,7 +525,7 @@ export function LabTab({
               </div>
               <div className="w-24">
                 <label className="mb-1 block text-[11px] font-semibold text-[#5C606B]">
-                  Работа (м)
+                  Работа (мин)
                 </label>
                 <input
                   type="number"
@@ -537,7 +538,7 @@ export function LabTab({
               </div>
               <div className="w-24">
                 <label className="mb-1 block text-[11px] font-semibold text-[#5C606B]">
-                  Ожид. (м)
+                  Ожидание (мин)
                 </label>
                 <input
                   type="number"
@@ -721,9 +722,9 @@ export function LabTab({
                     </span>
                   </div>
                   <div className="flex justify-between gap-2 border-b border-[#F2F3F5] pb-1.5">
-                    <span className="text-[#5C606B]">Этапов / ограничений</span>
+                    <span className="text-[#5C606B]">Этапы и ограничения</span>
                     <span className="font-semibold text-[#0B0D12]">
-                      {process.steps.length} эт. · manual_only: {manualOnlyStepsCount} · review:{" "}
+                      {process.steps.length} эт. · вручную: {manualOnlyStepsCount} · контроль:{" "}
                       {humanReviewStepsCount}
                     </span>
                   </div>

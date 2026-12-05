@@ -367,7 +367,7 @@ export function StepInspectorDrawer({
                   return (
                     <option key={t} value={t} disabled={forbidden}>
                       {TECHNOLOGY_LABELS[t]}
-                      {forbidden ? " (запрещено manual_only)" : ""}
+                      {forbidden ? " (только вручную)" : ""}
                     </option>
                   );
                 })}
@@ -396,7 +396,7 @@ export function StepInspectorDrawer({
                   </span>
                 </InfoTooltip>
                 <span className="tabular-nums font-bold text-[#111214]">
-                  {fmtMin(step.as_is_processing_min)} → {fmtMin(previewProc)} м
+                  {fmtMin(step.as_is_processing_min)} → {fmtMin(previewProc)} мин
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#E5E7EB]/70 p-0.5 text-[11px]">
@@ -461,7 +461,7 @@ export function StepInspectorDrawer({
                   </span>
                 </InfoTooltip>
                 <span className="tabular-nums font-semibold text-[#6B7280]">
-                  {fmtMin(step.as_is_waiting_min)} → {fmtMin(previewWait)} м
+                  {fmtMin(step.as_is_waiting_min)} → {fmtMin(previewWait)} мин
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#E5E7EB]/70 p-0.5 text-[11px]">

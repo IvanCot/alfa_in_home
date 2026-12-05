@@ -230,7 +230,7 @@ export function KpiLedgerStrip({
         <div className="relative lg:col-span-5">
           <InfoTooltip
             title="Длительность цикла"
-            description="Работа и ожидание по всем этапам одной заявки."
+            description="Работа и ожидание по всем этапам одной операции."
             footer="Нажмите, чтобы увидеть расчёт."
             align="right"
             widthClass="w-72"
