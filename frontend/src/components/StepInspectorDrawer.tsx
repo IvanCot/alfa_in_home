@@ -19,6 +19,7 @@ import {
   type ValidationIssue,
 } from "../types";
 import { fmtMin, fmtRub } from "../utils/format";
+import { InfoTooltip } from "./InfoTooltip";
 
 interface StepInspectorDrawerProps {
   step: StepEvaluation | null;
@@ -251,24 +252,37 @@ export function StepInspectorDrawer({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+          <InfoTooltip
+            title={`Политика: ${POLICY_LABELS[step.automation_policy]}`}
+            description={
               isManualOnly
-                ? "bg-[#FEF5E7] text-[#B45309]"
+                ? "Этап защищён от замены/ускорения автоматизацией: сокращать можно только время ожидания."
                 : isHumanReview
-                ? "bg-[#EEF0FE] text-[#3B49DF]"
-                : "bg-[#F3F4F6] text-[#111214]"
-            }`}
+                ? "При автоматизации обязательно указывать контроль человека (human_control) и проверять результат."
+                : "Этап открыт для автоматизации и снижения активного времени с указанием допущения."
+            }
+            align="left"
+            widthClass="w-64"
           >
-            {isManualOnly ? (
-              <Lock className="h-3 w-3" />
-            ) : isHumanReview ? (
-              <Eye className="h-3 w-3" />
-            ) : (
-              <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
-            )}
-            {POLICY_LABELS[step.automation_policy]}
-          </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                isManualOnly
+                  ? "bg-[#FEF5E7] text-[#B45309]"
+                  : isHumanReview
+                  ? "bg-[#EEF0FE] text-[#3B49DF]"
+                  : "bg-[#F3F4F6] text-[#111214]"
+              }`}
+            >
+              {isManualOnly ? (
+                <Lock className="h-3 w-3" />
+              ) : isHumanReview ? (
+                <Eye className="h-3 w-3" />
+              ) : (
+                <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
+              )}
+              {POLICY_LABELS[step.automation_policy]}
+            </span>
+          </InfoTooltip>
           <span className="rounded-lg bg-[#F3F4F6] px-2 py-1 text-[11px] font-medium text-[#6B7280]">
             {ACTION_TYPE_LABELS[step.action_type]}
           </span>
@@ -367,7 +381,16 @@ export function StepInspectorDrawer({
             {/* Active time */}
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111214]">Активная работа</span>
+                <InfoTooltip
+                  title="Режим расчёта активной работы"
+                  description="«Без изм.» оставляет As-Is; «Мин» задаёт точное целевое время; «Коэфф.» умножает исходное время на долю (идемпотентно к As-Is)."
+                  align="left"
+                  widthClass="w-64"
+                >
+                  <span className="cursor-help border-b border-dashed border-[#9CA3AF] font-semibold text-[#111214]">
+                    Активная работа
+                  </span>
+                </InfoTooltip>
                 <span className="tabular-nums font-bold text-[#111214]">
                   {fmtMin(step.as_is_processing_min)} → {fmtMin(previewProc)} м
                 </span>
@@ -423,7 +446,16 @@ export function StepInspectorDrawer({
             {/* Waiting time */}
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111214]">Ожидание</span>
+                <InfoTooltip
+                  title="Независимая гипотеза ожидания"
+                  description="Время очереди задаётся отдельно от активной работы и требует самостоятельного организационного допущения."
+                  align="left"
+                  widthClass="w-64"
+                >
+                  <span className="cursor-help border-b border-dashed border-[#9CA3AF] font-semibold text-[#111214]">
+                    Ожидание
+                  </span>
+                </InfoTooltip>
                 <span className="tabular-nums font-semibold text-[#6B7280]">
                   {fmtMin(step.as_is_waiting_min)} → {fmtMin(previewWait)} м
                 </span>
@@ -477,9 +509,16 @@ export function StepInspectorDrawer({
 
             {isHumanReview && tech !== "manual" && tech !== "none" && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#3B49DF]">
-                  Контроль человека (human_control)
-                </label>
+                <InfoTooltip
+                  title="Обязательный контроль человека"
+                  description="Для шагов с политикой human_review сценарий обязан описывать точку проверки результата сотрудником перед переходом далее."
+                  align="left"
+                  widthClass="w-64"
+                >
+                  <label className="mb-1 inline-block cursor-help border-b border-dashed border-[#3B49DF]/50 text-xs font-semibold text-[#3B49DF]">
+                    Контроль человека (human_control)
+                  </label>
+                </InfoTooltip>
                 <input
                   type="text"
                   value={humanControl}

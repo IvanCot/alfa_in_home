@@ -12,6 +12,7 @@ import {
 import { ChevronDown, ChevronUp, Info } from "lucide-react";
 import type { AnalysisResult, EvaluationResult } from "../types";
 import { fmtHours, fmtMin, fmtPct, fmtRub } from "../utils/format";
+import { InfoTooltip } from "./InfoTooltip";
 
 interface ComparisonTabProps {
   evaluation: EvaluationResult | null;
@@ -141,11 +142,23 @@ export function ComparisonTab({
     <div className="space-y-4">
       {/* Side-by-side Scenario Matrix */}
       <div className="fintech-card overflow-x-auto">
-        <div className="flex items-center justify-between border-b border-[#E6E8EC] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E8EC] px-5 py-3.5">
           <div>
-            <h3 className="text-sm font-bold text-[#0B0D12]">
-              Сравнение вариантов оптимизации
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#0B0D12]">
+                Сравнение вариантов оптимизации
+              </h3>
+              <InfoTooltip
+                title="О методике сравнения сценариев"
+                description="Все варианты (As-Is, Non-AI, Гибрид, Гибрид + орг. очереди) пересчитываются в едином контексте объёма и ставки. Условная экономия отражает только труд и не равна чистому ROI."
+                align="left"
+                widthClass="w-72"
+              >
+                <span className="inline-flex cursor-help items-center text-[#898E9A] hover:text-[#0B0D12]">
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </InfoTooltip>
+            </div>
             <p className="text-xs text-[#5C606B]">
               Условия сравнения:{" "}
               <strong className="tabular-nums text-[#0B0D12]">
@@ -311,11 +324,19 @@ export function ComparisonTab({
 
       {/* Separate Optional TCO / Payback Module */}
       <div className="fintech-card">
-        <button
-          type="button"
-          onClick={() => setShowTco((v) => !v)}
-          className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left"
+        <InfoTooltip
+          title="Опциональный калькулятор TCO и ROI"
+          description="Позволяет оценить чистый эффект с учётом CAPEX внедрения и ежемесячного OPEX/API. Работает отдельно от обязательных формул процесса."
+          align="left"
+          widthClass="w-72"
+          className="w-full"
+          disabled={showTco}
         >
+          <button
+            type="button"
+            onClick={() => setShowTco((v) => !v)}
+            className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left"
+          >
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-[#0B0D12]">
@@ -335,6 +356,7 @@ export function ComparisonTab({
             <ChevronDown className="h-4 w-4 text-[#5C606B]" />
           )}
         </button>
+        </InfoTooltip>
 
         {showTco && (
           <div className="border-t border-[#E6E8EC] p-5">

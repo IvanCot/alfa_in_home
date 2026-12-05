@@ -22,6 +22,7 @@ import {
   type ToBeScenario,
 } from "../types";
 import { fmtMin, fmtRub } from "../utils/format";
+import { InfoTooltip } from "./InfoTooltip";
 
 interface LabTabProps {
   process: ProcessData | null;
@@ -188,30 +189,44 @@ export function LabTab({
       {/* Sub-tab switch */}
       <div className="fintech-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <div className="flex items-center gap-1 rounded-xl bg-[#F2F3F5] p-1 text-xs">
-          <button
-            type="button"
-            onClick={() => setSubTab("restructure")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-all ${
-              subTab === "restructure"
-                ? "bg-white text-[#0B0D12] shadow-xs"
-                : "text-[#5C606B] hover:text-[#0B0D12]"
-            }`}
+          <InfoTooltip
+            title="Песочница перестройки графа"
+            description="Экспериментально удаляйте, переставляйте, сливайте или добавляйте этапы без изменения базового снимка As-Is."
+            align="left"
+            widthClass="w-72"
           >
-            <GitMerge className="h-3.5 w-3.5 text-[#EF3124]" />
-            <span>Перестройка графа (To-Be v2)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("chat")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-all ${
-              subTab === "chat"
-                ? "bg-white text-[#0B0D12] shadow-xs"
-                : "text-[#5C606B] hover:text-[#0B0D12]"
-            }`}
+            <button
+              type="button"
+              onClick={() => setSubTab("restructure")}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-all ${
+                subTab === "restructure"
+                  ? "bg-white text-[#0B0D12] shadow-xs"
+                  : "text-[#5C606B] hover:text-[#0B0D12]"
+              }`}
+            >
+              <GitMerge className="h-3.5 w-3.5 text-[#EF3124]" />
+              <span>Перестройка графа (To-Be v2)</span>
+            </button>
+          </InfoTooltip>
+          <InfoTooltip
+            title="Диалог с процессом"
+            description="Задавайте вопросы по узким местам, экономии, рискам и политикам автоматизации с опорой на фактические цифры текущего процесса."
+            align="left"
+            widthClass="w-72"
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#EF3124]" />
-            <span>Диалог с процессом</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("chat")}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-all ${
+                subTab === "chat"
+                  ? "bg-white text-[#0B0D12] shadow-xs"
+                  : "text-[#5C606B] hover:text-[#0B0D12]"
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5 text-[#EF3124]" />
+              <span>Диалог с процессом</span>
+            </button>
+          </InfoTooltip>
         </div>
 
         <span className="rounded-full bg-[#FEF5E7] px-3 py-1 text-[11px] font-semibold text-[#D97706]">

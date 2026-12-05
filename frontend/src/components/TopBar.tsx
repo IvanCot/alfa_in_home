@@ -10,8 +10,28 @@ import {
   Upload,
 } from "lucide-react";
 import type { AnalysisModeInfo, AnalysisResult, HealthInfo } from "../types";
+import { InfoTooltip } from "./InfoTooltip";
 
 export type MainTab = "graph" | "analysis" | "comparison" | "lab";
+
+const NAV_TOOLTIPS: Record<MainTab, { title: string; desc: string }> = {
+  graph: {
+    title: "Граф процесса и узлы",
+    desc: "Интерактивная схема этапов As-Is и To-Be с переключением сценариев, сигналами узких мест и редактором шага.",
+  },
+  analysis: {
+    title: "Анализ и выбор технологий",
+    desc: "Объяснимый разбор проблемных этапов: факты, пороги, рекомендуемая технология и отклонённые альтернативы.",
+  },
+  comparison: {
+    title: "Сравнение вариантов и TCO",
+    desc: "Сводная матрица сценариев As-Is / Non-AI / Гибрид, графики структуры цикла и опциональный калькулятор TCO/ROI.",
+  },
+  lab: {
+    title: "Лаборатория и диалог с процессом",
+    desc: "Песочница перестройки графа (слияние/удаление/перестановка шагов) и Q&A чат по цифрам текущего процесса.",
+  },
+};
 
 interface TopBarProps {
   activeTab: MainTab;
@@ -71,7 +91,7 @@ export function TopBar({
 
   return (
     <header className="no-print sticky top-0 z-40 bg-[#111214] text-white">
-      <div className="mx-auto flex h-[60px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-[60px] max-w-[1320px] items-center justify-between gap-2 px-4 sm:px-6 lg:gap-3">
         {/* Left: Crimson Emblem + Product Name */}
         <div className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF3124] text-white shadow-[0_2px_10px_rgba(239,49,36,0.35)]">
@@ -87,70 +107,86 @@ export function TopBar({
               <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
             </svg>
           </div>
-          <span className="text-[15px] font-bold tracking-tight text-white">
+          <span className="whitespace-nowrap text-[15px] font-bold tracking-tight text-white">
             AI Process Architect
           </span>
         </div>
 
         {/* Center: Clean Editorial Nav Links */}
         <nav
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-0.5 md:flex lg:gap-1"
           aria-label="Основная навигация"
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
-              <button
+              <InfoTooltip
                 key={item.id}
-                type="button"
-                onClick={() => onChangeTab(item.id)}
-                className={`relative flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                  active ? "text-white" : "text-[#9CA3AF] hover:text-white"
-                }`}
+                title={NAV_TOOLTIPS[item.id].title}
+                description={NAV_TOOLTIPS[item.id].desc}
+                align="center"
+                widthClass="w-64"
               >
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                      isNoChanges
-                        ? "bg-[#10B981]/20 text-[#34D399]"
-                        : "bg-[#EF3124]/25 text-[#FF8A80]"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-                {active && (
-                  <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#EF3124]" />
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTab(item.id)}
+                  className={`relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors lg:px-3 lg:text-[13px] ${
+                    active ? "text-white" : "text-[#9CA3AF] hover:text-white"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                        isNoChanges
+                          ? "bg-[#10B981]/20 text-[#34D399]"
+                          : "bg-[#EF3124]/25 text-[#FF8A80]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                  {active && (
+                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-[#EF3124]" />
+                  )}
+                </button>
+              </InfoTooltip>
             );
           })}
         </nav>
 
         {/* Right: Mode + Export + Primary Crimson Upload CTA */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
           {/* LLM Mode Toggle Popover */}
           <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setShowLlmPopover((v) => !v);
-                setShowExportMenu(false);
-              }}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/[0.14]"
-              title="Настройки режима анализа (Локально / Гибрид LLM)"
+            <InfoTooltip
+              title={isHybridActive ? "Режим: Гибрид LLM" : "Режим: Локальное ядро"}
+              badge={llmAvailable ? "Ключ готов" : "Офлайн"}
+              badgeTone={llmAvailable ? "green" : "neutral"}
+              description="Расчёты KPI и ограничения политики автоматизации всегда детерминированы. LLM дополнительно усиливает формулировки, риски и чат."
+              align="right"
+              widthClass="w-72"
+              disabled={showLlmPopover}
             >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isHybridActive ? "bg-[#EF3124]" : "bg-[#10B981]"
-                }`}
-              />
-              <span className="hidden sm:inline">
-                {isHybridActive ? "Гибрид LLM" : "Локально"}
-              </span>
-              <Settings2 className="h-3.5 w-3.5 text-[#9CA3AF]" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLlmPopover((v) => !v);
+                  setShowExportMenu(false);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/[0.14]"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    isHybridActive ? "bg-[#EF3124]" : "bg-[#10B981]"
+                  }`}
+                />
+                <span className="hidden lg:inline">
+                  {isHybridActive ? "Гибрид LLM" : "Локально"}
+                </span>
+                <Settings2 className="h-3.5 w-3.5 text-[#9CA3AF]" />
+              </button>
+            </InfoTooltip>
 
             {showLlmPopover && (
               <div className="modal-pop absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-[#111214] shadow-2xl">
@@ -232,17 +268,25 @@ export function TopBar({
 
           {/* Export Dropdown */}
           <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setShowExportMenu((v) => !v);
-                setShowLlmPopover(false);
-              }}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/[0.14]"
+            <InfoTooltip
+              title="Экспорт отчёта и JSON"
+              description="Скачивайте воспроизводимый сценарий to_be.json, исходный As-Is JSON или распечатайте отчёт в PDF."
+              align="right"
+              widthClass="w-64"
+              disabled={showExportMenu}
             >
-              <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Экспорт</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExportMenu((v) => !v);
+                  setShowLlmPopover(false);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/[0.14] lg:px-3"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Экспорт</span>
+              </button>
+            </InfoTooltip>
 
             {showExportMenu && (
               <div className="modal-pop absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 text-[#111214] shadow-2xl">
@@ -285,14 +329,21 @@ export function TopBar({
           </div>
 
           {/* Primary Crimson Upload CTA */}
-          <button
-            type="button"
-            onClick={onOpenImport}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#EF3124] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D9261A]"
+          <InfoTooltip
+            title="Загрузка процесса и сценария"
+            description="Выберите контрольный пример P001–P003, загрузите JSON/CSV или опишите бизнес-процесс обычным текстом."
+            align="right"
+            widthClass="w-64"
           >
-            <span>Загрузить JSON</span>
-            <Upload className="h-3.5 w-3.5" />
-          </button>
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#EF3124] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D9261A] lg:px-3.5"
+            >
+              <span>Загрузить JSON</span>
+              <Upload className="h-3.5 w-3.5" />
+            </button>
+          </InfoTooltip>
         </div>
       </div>
 

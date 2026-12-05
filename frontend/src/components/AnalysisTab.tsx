@@ -15,6 +15,7 @@ import {
   type AnalysisResult,
   type TechnologyType,
 } from "../types";
+import { InfoTooltip } from "./InfoTooltip";
 
 interface AnalysisTabProps {
   analysis: AnalysisResult | null;
@@ -120,22 +121,29 @@ export function AnalysisTab({
                   : "Обнаружен потенциал оптимизации"}
               </span>
 
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  isHybrid
-                    ? "bg-[#FEECEB] text-[#D9261A]"
-                    : "bg-[#F2F3F5] text-[#5C606B]"
-                }`}
+              <InfoTooltip
+                title={isHybrid ? "Режим: Гибрид с LLM" : "Режим: Локальный анализ"}
+                description="Математика KPI и ограничения политики всегда выполняются детерминированно. В гибридном режиме LLM уточняет аргументы, риски и альтернативы."
+                align="left"
+                widthClass="w-72"
               >
-                {isHybrid ? (
-                  <Sparkles className="h-3 w-3" />
-                ) : (
-                  <Cpu className="h-3 w-3 text-[#0A9E58]" />
-                )}
-                {isHybrid
-                  ? `Гибрид LLM (${analysis.mode_info.llm_model})`
-                  : "Локальный детерминированный анализ"}
-              </span>
+                <span
+                  className={`inline-flex cursor-help items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    isHybrid
+                      ? "bg-[#FEECEB] text-[#D9261A]"
+                      : "bg-[#F2F3F5] text-[#5C606B]"
+                  }`}
+                >
+                  {isHybrid ? (
+                    <Sparkles className="h-3 w-3" />
+                  ) : (
+                    <Cpu className="h-3 w-3 text-[#0A9E58]" />
+                  )}
+                  {isHybrid
+                    ? `Гибрид LLM (${analysis.mode_info.llm_model})`
+                    : "Локальный детерминированный анализ"}
+                </span>
+              </InfoTooltip>
             </div>
 
             <p className="text-sm leading-relaxed text-[#0B0D12]">
@@ -163,23 +171,37 @@ export function AnalysisTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={analyzing}
-              onClick={() => onRunAnalysis(false)}
-              className="cursor-pointer rounded-xl border border-[#E6E8EC] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B0D12] transition-colors hover:bg-[#F7F8FA] disabled:opacity-50"
+            <InfoTooltip
+              title="Детерминированный разбор"
+              description="Запускает 100% офлайн-анализ по прозрачным порогам и матрице выбора технологий без обращения к внешним LLM."
+              align="center"
+              widthClass="w-64"
             >
-              {analyzing && !useLlm ? "Анализ..." : "Детерминированный"}
-            </button>
-            <button
-              type="button"
-              disabled={analyzing}
-              onClick={() => onRunAnalysis(true)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#222630] disabled:opacity-50"
+              <button
+                type="button"
+                disabled={analyzing}
+                onClick={() => onRunAnalysis(false)}
+                className="cursor-pointer rounded-xl border border-[#E6E8EC] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B0D12] transition-colors hover:bg-[#F7F8FA] disabled:opacity-50"
+              >
+                {analyzing && !useLlm ? "Анализ..." : "Детерминированный"}
+              </button>
+            </InfoTooltip>
+            <InfoTooltip
+              title="Гибридное обогащение через LLM"
+              description="Отправляет факты As-Is в OpenRouter для развернутых обоснований и рисков с обязательной проверкой жёсткими ограничениями (guardrails)."
+              align="right"
+              widthClass="w-72"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#EF3124]" />
-              <span>{analyzing ? "Запрос к LLM..." : "Обогатить через LLM"}</span>
-            </button>
+              <button
+                type="button"
+                disabled={analyzing}
+                onClick={() => onRunAnalysis(true)}
+                className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#222630] disabled:opacity-50"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#EF3124]" />
+                <span>{analyzing ? "Запрос к LLM..." : "Обогатить через LLM"}</span>
+              </button>
+            </InfoTooltip>
             {primaryPreset && (
               <button
                 type="button"
