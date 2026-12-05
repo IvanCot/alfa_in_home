@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+/.taste-skill/
+/design-preview/
+/tasks/
+/Альфа Банк HIH Участникам.pdf
+/Test data.zip
