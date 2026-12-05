@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Eye, Lock, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  Lock,
+  ShieldAlert,
+} from "lucide-react";
 import {
   ACTION_TYPE_LABELS,
   POLICY_LABELS,
@@ -14,6 +22,7 @@ import { fmtMin, fmtRub } from "../utils/format";
 
 interface StepInspectorDrawerProps {
   step: StepEvaluation | null;
+  stepIndex: number;
   recommendation: StepRecommendation | null;
   currentOverride: StepOverride | null;
   onApplyStepOverride: (override: StepOverride) => Promise<ValidationIssue[]>;
@@ -35,6 +44,7 @@ const ALL_TECHS: TechnologyType[] = [
 
 export function StepInspectorDrawer({
   step,
+  stepIndex,
   recommendation,
   currentOverride,
   onApplyStepOverride,
@@ -53,6 +63,7 @@ export function StepInspectorDrawer({
   const [rationale, setRationale] = useState<string>("");
   const [localErrors, setLocalErrors] = useState<ValidationIssue[]>([]);
   const [saving, setSaving] = useState(false);
+  const [editorExpanded, setEditorExpanded] = useState(true);
 
   useEffect(() => {
     if (!step) return;
@@ -102,10 +113,10 @@ export function StepInspectorDrawer({
 
   if (!step) {
     return (
-      <aside className="fintech-card p-5">
-        <div className="text-sm font-bold text-[#0B0D12]">Инспектор этапа</div>
-        <p className="mt-2 text-xs leading-relaxed text-[#5C606B]">
-          Нажмите на любой узел графа слева, чтобы посмотреть факты As-Is, выявленные сигналы, ограничения политики автоматизации и настроить параметры To-Be.
+      <aside className="editorial-card p-6">
+        <div className="text-base font-bold text-[#111214]">Разбор этапа</div>
+        <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
+          Нажмите на любую карточку этапа слева, чтобы увидеть исходные показатели As-Is, рекомендацию технологии, ограничения и настроить параметры To-Be.
         </p>
       </aside>
     );
@@ -215,21 +226,38 @@ export function StepInspectorDrawer({
     }
   };
 
+  const displayTech = (step.technology ||
+    recommendation?.recommended_technology ||
+    "none") as TechnologyType;
+  const displayRationale =
+    step.rationale ||
+    recommendation?.rationale ||
+    "Оценка этапа доступна в разделе «Анализ и технологии».";
+
   return (
-    <aside className="fintech-card flex flex-col gap-3.5 p-5">
-      {/* Header */}
-      <div className="border-b border-[#E6E8EC] pb-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-code text-xs font-semibold text-[#5C606B]">
-            Этап {step.step_id}
-          </span>
+    <aside className="editorial-card flex flex-col gap-4 p-6">
+      {/* Top Meta & Title matching mockup */}
+      <div>
+        <div className="text-xs font-medium text-[#6B7280]">
+          Этап {String(stepIndex + 1).padStart(2, "0")} · {step.role}
+        </div>
+        <h3 className="mt-1 text-xl font-extrabold tracking-tight text-[#111214]">
+          {step.name}
+        </h3>
+        <div className="mt-1.5 text-xs text-[#6B7280] tabular-nums">
+          As-Is · {fmtMin(step.as_is_processing_min)} мин работы и{" "}
+          {fmtMin(step.as_is_waiting_min)} мин ожидания
+          {step.error_rate !== null ? ` · ошибки ${(step.error_rate * 100).toFixed(1)}%` : ""}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
               isManualOnly
-                ? "bg-[#FEF5E7] text-[#D97706]"
+                ? "bg-[#FEF5E7] text-[#B45309]"
                 : isHumanReview
                 ? "bg-[#EEF0FE] text-[#3B49DF]"
-                : "bg-[#E7F7EF] text-[#0A9E58]"
+                : "bg-[#F3F4F6] text-[#111214]"
             }`}
           >
             {isManualOnly ? (
@@ -237,304 +265,264 @@ export function StepInspectorDrawer({
             ) : isHumanReview ? (
               <Eye className="h-3 w-3" />
             ) : (
-              <CheckCircle2 className="h-3 w-3" />
+              <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
             )}
             {POLICY_LABELS[step.automation_policy]}
           </span>
-        </div>
-        <h3 className="mt-1.5 text-base font-bold text-[#0B0D12]">{step.name}</h3>
-        <div className="mt-0.5 text-xs text-[#5C606B]">
-          {step.role} · {ACTION_TYPE_LABELS[step.action_type]}
-        </div>
-        {step.description && (
-          <p className="mt-2.5 rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3 py-2 text-xs text-[#5C606B]">
-            {step.description}
-          </p>
-        )}
-      </div>
-
-      {/* Факт (As-Is) */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-[#F2F3F5] px-2.5 py-0.5 text-[10px] font-bold text-[#0B0D12]">
-            Факт As-Is
+          <span className="rounded-lg bg-[#F3F4F6] px-2 py-1 text-[11px] font-medium text-[#6B7280]">
+            {ACTION_TYPE_LABELS[step.action_type]}
           </span>
-          <span className="tabular-nums text-[11px] font-semibold text-[#5C606B]">
+          <span className="tabular-nums text-[11px] font-semibold text-[#6B7280]">
             {fmtRub(step.as_is_monthly_cost_rub)} ₽/мес
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 tabular-nums text-xs">
-          <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-2.5">
-            <div className="text-[10px] font-medium text-[#898E9A]">Работа</div>
-            <div className="mt-0.5 font-bold text-[#0B0D12]">
-              {fmtMin(step.as_is_processing_min)} м
-            </div>
-          </div>
-          <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-2.5">
-            <div className="text-[10px] font-medium text-[#898E9A]">Ожидание</div>
-            <div className="mt-0.5 font-bold text-[#0B0D12]">
-              {fmtMin(step.as_is_waiting_min)} м
-            </div>
-          </div>
-          <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-2.5">
-            <div className="text-[10px] font-medium text-[#898E9A]">Ошибки</div>
-            <div className="mt-0.5 font-bold text-[#0B0D12]">
-              {step.error_rate !== null ? `${(step.error_rate * 100).toFixed(1)}%` : "—"}
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Сигналы */}
+      {/* Blush Recommendation Callout Card matching mockup */}
+      <div className="rounded-2xl border border-[#FCD6D2] bg-[#FFF4F2] p-4">
+        <div className="text-xs font-bold text-[#D9261A]">
+          {TECHNOLOGY_LABELS[displayTech] || displayTech}
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#374151]">{displayRationale}</p>
+        {(step.human_control || recommendation?.human_control) && (
+          <div className="mt-2 rounded-xl bg-white/80 px-2.5 py-1.5 text-[11px] text-[#3B49DF]">
+            <span className="font-bold">Контроль человека: </span>
+            {step.human_control || recommendation?.human_control}
+          </div>
+        )}
+      </div>
+
+      {/* Detected Signals (compact) */}
       {recommendation && recommendation.signals.length > 0 && (
         <div className="space-y-1.5">
-          <span className="inline-block rounded-full bg-[#FEF5E7] px-2.5 py-0.5 text-[10px] font-bold text-[#D97706]">
-            Сигналы ({recommendation.signals.length})
-          </span>
-          <div className="space-y-1.5">
-            {recommendation.signals.map((sig) => (
-              <div
-                key={sig.code}
-                className={`rounded-xl border border-[#E6E8EC] border-l-[3px] bg-[#F7F8FA] px-3 py-2 text-xs ${
-                  sig.severity === "high" ? "border-l-[#EF3124]" : "border-l-[#D97706]"
-                }`}
-              >
-                <div className="font-semibold text-[#0B0D12]">{sig.title}</div>
-                <div className="mt-0.5 text-[11px] text-[#5C606B]">{sig.fact}</div>
-              </div>
-            ))}
-          </div>
+          {recommendation.signals.slice(0, 2).map((sig) => (
+            <div
+              key={sig.code}
+              className="rounded-xl border border-[#E5E7EB] border-l-[3px] border-l-[#EF3124] bg-[#F9FAFB] px-3 py-2 text-[11px]"
+            >
+              <span className="font-bold text-[#111214]">{sig.title}: </span>
+              <span className="text-[#6B7280]">{sig.fact}</span>
+            </div>
+          ))}
         </div>
       )}
 
-      {/* Гипотеза To-Be */}
-      <form onSubmit={handleApply} className="space-y-3 border-t border-[#E6E8EC] pt-3.5">
+      {/* Collapsible Interactive To-Be Parameter Editor */}
+      <div className="border-t border-[#E5E7EB] pt-3">
         <div className="flex items-center justify-between">
-          <span className="rounded-full bg-[#E7F7EF] px-2.5 py-0.5 text-[10px] font-bold text-[#0A9E58]">
-            Гипотеза To-Be
-          </span>
+          <button
+            type="button"
+            onClick={() => setEditorExpanded((v) => !v)}
+            className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#111214]"
+          >
+            {editorExpanded ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+            <span>Настроить гипотезу To-Be</span>
+          </button>
           {currentOverride && (
             <button
               type="button"
               onClick={() => onClearStepOverride(step.step_id)}
-              className="cursor-pointer text-[11px] font-semibold text-[#5C606B] hover:text-[#EF3124]"
+              className="cursor-pointer text-[11px] font-semibold text-[#6B7280] hover:text-[#EF3124]"
             >
               Сбросить шаг
             </button>
           )}
         </div>
 
-        {/* Technology */}
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-[#0B0D12]">
-            Технология To-Be
-          </label>
-          <select
-            value={tech}
-            onChange={(e) => setTech(e.target.value as TechnologyType)}
-            className="w-full rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3 py-2 text-xs font-medium text-[#0B0D12] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
-          >
-            {ALL_TECHS.map((t) => {
-              const forbidden = isManualOnly && t !== "manual" && t !== "none";
-              return (
-                <option key={t} value={t} disabled={forbidden}>
-                  {TECHNOLOGY_LABELS[t]}
-                  {forbidden ? " (запрещено manual_only)" : ""}
-                </option>
-              );
-            })}
-          </select>
-          {isManualOnly && (
-            <div className="mt-1.5 flex items-start gap-1.5 text-[11px] text-[#D97706]">
-              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>
-                Политика manual_only: допустимы только manual или none; сокращать активное время автоматизацией нельзя.
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Active Processing Time */}
-        <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-3">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#0B0D12]">Активное время</span>
-            <span className="tabular-nums text-[11px] font-bold text-[#0B0D12]">
-              {fmtMin(step.as_is_processing_min)} → {fmtMin(previewProc)} мин
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#E6E8EC]/70 p-0.5 text-[11px]">
-            {(
-              [
-                { id: "unchanged", label: "Без изм." },
-                { id: "direct", label: "Мин" },
-                { id: "factor", label: "Коэфф." },
-              ] as const
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                disabled={isManualOnly && m.id !== "unchanged"}
-                onClick={() => {
-                  setProcMode(m.id);
-                  if (m.id === "factor") setProcVal("0.5");
-                  if (m.id === "direct") setProcVal(String(step.as_is_processing_min));
-                }}
-                className={`cursor-pointer rounded-lg py-1 font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
-                  procMode === m.id
-                    ? "bg-white text-[#0B0D12] shadow-xs"
-                    : "text-[#5C606B] hover:text-[#0B0D12]"
-                }`}
+        {editorExpanded && (
+          <form onSubmit={handleApply} className="mt-3 space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#111214]">
+                Технология
+              </label>
+              <select
+                value={tech}
+                onChange={(e) => setTech(e.target.value as TechnologyType)}
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] px-3 py-2 text-xs font-medium text-[#111214] focus:border-[#111214] focus:bg-white focus:outline-none"
               >
-                {m.label}
-              </button>
-            ))}
-          </div>
+                {ALL_TECHS.map((t) => {
+                  const forbidden = isManualOnly && t !== "manual" && t !== "none";
+                  return (
+                    <option key={t} value={t} disabled={forbidden}>
+                      {TECHNOLOGY_LABELS[t]}
+                      {forbidden ? " (запрещено manual_only)" : ""}
+                    </option>
+                  );
+                })}
+              </select>
+              {isManualOnly && (
+                <div className="mt-1.5 flex items-start gap-1.5 text-[11px] text-[#B45309]">
+                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    manual_only: сокращать активное время автоматизацией нельзя.
+                  </span>
+                </div>
+              )}
+            </div>
 
-          {procMode !== "unchanged" && (
-            <div className="mt-2.5 space-y-2">
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  value={procVal}
-                  onChange={(e) => setProcVal(e.target.value)}
-                  className="w-24 rounded-xl border border-[#E6E8EC] bg-white px-2.5 py-1.5 tabular-nums text-xs font-semibold text-[#0B0D12] focus:border-[#0B0D12] focus:outline-none"
-                />
-                <span className="text-[11px] text-[#5C606B]">
-                  {procMode === "factor"
-                    ? `от исходного As-Is (${fmtMin(step.as_is_processing_min)} м)`
-                    : "минут в To-Be"}
+            {/* Active time */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111214]">Активная работа</span>
+                <span className="tabular-nums font-bold text-[#111214]">
+                  {fmtMin(step.as_is_processing_min)} → {fmtMin(previewProc)} м
                 </span>
               </div>
-              <input
-                type="text"
-                value={procAssumption}
-                onChange={(e) => setProcAssumption(e.target.value)}
-                placeholder="Обязательное допущение (почему меняется работа)..."
-                className="w-full rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:outline-none"
-              />
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#E5E7EB]/70 p-0.5 text-[11px]">
+                {(
+                  [
+                    { id: "unchanged", label: "Без изм." },
+                    { id: "direct", label: "Мин" },
+                    { id: "factor", label: "Коэфф." },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    disabled={isManualOnly && m.id !== "unchanged"}
+                    onClick={() => {
+                      setProcMode(m.id);
+                      if (m.id === "factor") setProcVal("0.5");
+                      if (m.id === "direct") setProcVal(String(step.as_is_processing_min));
+                    }}
+                    className={`cursor-pointer rounded-md py-1 font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${
+                      procMode === m.id
+                        ? "bg-white text-[#111214] shadow-xs"
+                        : "text-[#6B7280]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {procMode !== "unchanged" && (
+                <div className="mt-2 space-y-1.5">
+                  <input
+                    type="number"
+                    step="0.05"
+                    min="0"
+                    value={procVal}
+                    onChange={(e) => setProcVal(e.target.value)}
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 tabular-nums text-xs font-semibold"
+                  />
+                  <input
+                    type="text"
+                    value={procAssumption}
+                    onChange={(e) => setProcAssumption(e.target.value)}
+                    placeholder="Обязательное допущение (почему меняется работа)..."
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Waiting Time */}
-        <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-3">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#0B0D12]">Время ожидания</span>
-            <span className="tabular-nums text-[11px] font-semibold text-[#5C606B]">
-              {fmtMin(step.as_is_waiting_min)} → {fmtMin(previewWait)} мин
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#E6E8EC]/70 p-0.5 text-[11px]">
-            {(
-              [
-                { id: "unchanged", label: "Без изм." },
-                { id: "direct", label: "Мин" },
-                { id: "factor", label: "Коэфф." },
-              ] as const
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setWaitMode(m.id);
-                  if (m.id === "factor") setWaitVal("0.8");
-                  if (m.id === "direct") setWaitVal(String(step.as_is_waiting_min));
-                }}
-                className={`cursor-pointer rounded-lg py-1 font-semibold transition-all ${
-                  waitMode === m.id
-                    ? "bg-white text-[#0B0D12] shadow-xs"
-                    : "text-[#5C606B] hover:text-[#0B0D12]"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-          {waitMode !== "unchanged" && (
-            <div className="mt-2.5 space-y-2">
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  value={waitVal}
-                  onChange={(e) => setWaitVal(e.target.value)}
-                  className="w-24 rounded-xl border border-[#E6E8EC] bg-white px-2.5 py-1.5 tabular-nums text-xs font-semibold text-[#0B0D12] focus:border-[#0B0D12] focus:outline-none"
-                />
-                <span className="text-[11px] text-[#5C606B]">
-                  {waitMode === "factor"
-                    ? `от исходного ожидания (${fmtMin(step.as_is_waiting_min)} м)`
-                    : "минут ожидания"}
+            {/* Waiting time */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111214]">Ожидание</span>
+                <span className="tabular-nums font-semibold text-[#6B7280]">
+                  {fmtMin(step.as_is_waiting_min)} → {fmtMin(previewWait)} м
                 </span>
               </div>
-              <input
-                type="text"
-                value={waitAssumption}
-                onChange={(e) => setWaitAssumption(e.target.value)}
-                placeholder="Отдельная гипотеза сокращения очереди..."
-                className="w-full rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:outline-none"
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#E5E7EB]/70 p-0.5 text-[11px]">
+                {(
+                  [
+                    { id: "unchanged", label: "Без изм." },
+                    { id: "direct", label: "Мин" },
+                    { id: "factor", label: "Коэфф." },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      setWaitMode(m.id);
+                      if (m.id === "factor") setWaitVal("0.8");
+                      if (m.id === "direct") setWaitVal(String(step.as_is_waiting_min));
+                    }}
+                    className={`cursor-pointer rounded-md py-1 font-semibold ${
+                      waitMode === m.id
+                        ? "bg-white text-[#111214] shadow-xs"
+                        : "text-[#6B7280]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {waitMode !== "unchanged" && (
+                <div className="mt-2 space-y-1.5">
+                  <input
+                    type="number"
+                    step="0.05"
+                    min="0"
+                    value={waitVal}
+                    onChange={(e) => setWaitVal(e.target.value)}
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 tabular-nums text-xs font-semibold"
+                  />
+                  <input
+                    type="text"
+                    value={waitAssumption}
+                    onChange={(e) => setWaitAssumption(e.target.value)}
+                    placeholder="Отдельная гипотеза сокращения очереди..."
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              )}
+            </div>
+
+            {isHumanReview && tech !== "manual" && tech !== "none" && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[#3B49DF]">
+                  Контроль человека (human_control)
+                </label>
+                <input
+                  type="text"
+                  value={humanControl}
+                  onChange={(e) => setHumanControl(e.target.value)}
+                  placeholder="Кто и как проверяет результат..."
+                  className="w-full rounded-xl border border-[#3B49DF]/30 bg-[#EEF0FE]/40 px-3 py-1.5 text-xs"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#111214]">
+                Обоснование
+              </label>
+              <textarea
+                rows={2}
+                value={rationale}
+                onChange={(e) => setRationale(e.target.value)}
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] px-3 py-1.5 text-xs focus:border-[#111214] focus:bg-white focus:outline-none"
               />
             </div>
-          )}
-          <div className="mt-1.5 text-[10px] text-[#898E9A]">
-            Ожидание не снижается автоматически от ускорения активной работы.
-          </div>
-        </div>
 
-        {/* Human Control */}
-        {isHumanReview && tech !== "manual" && tech !== "none" && (
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-[#3B49DF]">
-              Обязательный контроль человека (human_control)
-            </label>
-            <textarea
-              rows={2}
-              value={humanControl}
-              onChange={(e) => setHumanControl(e.target.value)}
-              placeholder="Кто и как проверяет результат автоматизации..."
-              className="w-full rounded-xl border border-[#3B49DF]/30 bg-[#EEF0FE]/40 px-3 py-2 text-xs text-[#0B0D12] focus:border-[#3B49DF] focus:bg-white focus:outline-none"
-            />
-          </div>
-        )}
-
-        {/* Rationale */}
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-[#0B0D12]">
-            Обоснование выбора технологии
-          </label>
-          <textarea
-            rows={2}
-            value={rationale}
-            onChange={(e) => setRationale(e.target.value)}
-            className="w-full rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3 py-2 text-xs text-[#0B0D12] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
-          />
-        </div>
-
-        {/* Inline Validation Errors */}
-        {localErrors.length > 0 && (
-          <div className="space-y-1 rounded-xl border border-[#EF3124]/30 bg-[#FEECEB] p-3 text-xs text-[#B42318]">
-            {localErrors.map((err, i) => (
-              <div key={`${err.code}-${i}`} className="flex items-start gap-1.5">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EF3124]" />
-                <span>{err.message}</span>
+            {localErrors.length > 0 && (
+              <div className="space-y-1 rounded-xl border border-[#EF3124]/30 bg-[#FEECEB] p-2.5 text-xs text-[#B42318]">
+                {localErrors.map((err, i) => (
+                  <div key={`${err.code}-${i}`} className="flex items-start gap-1.5">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EF3124]" />
+                    <span>{err.message}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full cursor-pointer rounded-xl bg-[#EF3124] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#D9261A] disabled:opacity-50"
-        >
-          {saving ? "Пересчёт..." : "Применить к To-Be и пересчитать KPI"}
-        </button>
-      </form>
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full cursor-pointer rounded-xl bg-[#EF3124] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#D9261A] disabled:opacity-50"
+            >
+              {saving ? "Пересчёт..." : "Применить к To-Be"}
+            </button>
+          </form>
+        )}
+      </div>
     </aside>
   );
 }

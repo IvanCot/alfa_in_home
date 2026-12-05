@@ -194,7 +194,11 @@ export function ImportModal({
   };
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D12]/45 p-4 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D12]/45 p-4 backdrop-blur-xs"
+    >
       <div className="modal-pop flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E6E8EC] bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E6E8EC] px-6 py-4">

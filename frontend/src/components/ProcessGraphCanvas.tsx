@@ -1,242 +1,13 @@
-import { useMemo } from "react";
-import {
-  Background,
-  BackgroundVariant,
-  Controls,
-  Handle,
-  MarkerType,
-  Position,
-  ReactFlow,
-  type Edge,
-  type Node,
-  type NodeProps,
-} from "@xyflow/react";
-import { CheckCircle2, Eye, Flame, Lock } from "lucide-react";
-import {
-  ACTION_TYPE_LABELS,
-  POLICY_SHORT,
-  TECHNOLOGY_LABELS,
-  type AnalysisResult,
-  type EvaluationResult,
-  type ProblemSignal,
-  type StepEvaluation,
-  type TechnologyType,
+import { ArrowDown, ArrowLeft, ArrowRight, Eye, Flame, Lock } from "lucide-react";
+import type {
+  AnalysisResult,
+  EvaluationResult,
+  ProblemSignal,
+  StepEvaluation,
 } from "../types";
-import { fmtMin, fmtRub, fmtSignedMin } from "../utils/format";
+import { fmtMin, fmtSignedMin } from "../utils/format";
 
 export type GraphViewMode = "as_is" | "to_be" | "diff";
-
-interface ProcessNodeData extends Record<string, unknown> {
-  index: number;
-  step: StepEvaluation;
-  viewMode: GraphViewMode;
-  heatmapOn: boolean;
-  maxCycle: number;
-  signals: ProblemSignal[];
-  selected: boolean;
-}
-
-function ProcessStepNode({ data }: NodeProps<Node<ProcessNodeData>>) {
-  const { index, step, viewMode, heatmapOn, maxCycle, signals, selected } = data;
-
-  const isToBe = viewMode === "to_be";
-  const isDiff = viewMode === "diff";
-
-  const activeVal = isToBe ? step.to_be_processing_min : step.as_is_processing_min;
-  const waitVal = isToBe ? step.to_be_waiting_min : step.as_is_waiting_min;
-  const safeMax = Math.max(maxCycle, 1);
-
-  const activePct = Math.min((activeVal / safeMax) * 100, 100);
-  const waitPct = Math.min((waitVal / safeMax) * 100, Math.max(0, 100 - activePct));
-
-  const hasHighSignal = signals.some((s) => s.severity === "high");
-  const hasMedSignal = signals.some((s) => s.severity === "medium");
-  const hasImprovement =
-    step.processing_delta_min > 1e-6 || step.waiting_delta_min > 1e-6;
-
-  let borderClass =
-    "border-[#E6E8EC] bg-white shadow-[0_4px_16px_rgba(11,13,18,0.06)] hover:border-[#D0D5DD]";
-  let topBarColor = "bg-[#E6E8EC]";
-
-  if (selected) {
-    borderClass =
-      "border-[#0B0D12] bg-white shadow-[0_12px_28px_rgba(11,13,18,0.12)] ring-2 ring-[#0B0D12]/10";
-    topBarColor = "bg-[#EF3124]";
-  } else if (heatmapOn) {
-    if ((isDiff || isToBe) && hasImprovement) {
-      borderClass =
-        "border-[#0A9E58]/40 bg-white shadow-[0_4px_16px_rgba(10,158,88,0.08)]";
-      topBarColor = "bg-[#0A9E58]";
-    } else if (hasHighSignal) {
-      borderClass =
-        "border-[#EF3124]/40 bg-white shadow-[0_4px_16px_rgba(239,49,36,0.08)]";
-      topBarColor = "bg-[#EF3124]";
-    } else if (hasMedSignal) {
-      borderClass =
-        "border-[#D97706]/40 bg-white shadow-[0_4px_16px_rgba(217,119,6,0.07)]";
-      topBarColor = "bg-[#D97706]";
-    }
-  }
-
-  const PolicyIcon =
-    step.automation_policy === "manual_only"
-      ? Lock
-      : step.automation_policy === "human_review"
-      ? Eye
-      : CheckCircle2;
-
-  const policyBadgeClass =
-    step.automation_policy === "manual_only"
-      ? "bg-[#FEF5E7] text-[#D97706]"
-      : step.automation_policy === "human_review"
-      ? "bg-[#EEF0FE] text-[#3B49DF]"
-      : "bg-[#E7F7EF] text-[#0A9E58]";
-
-  const techLabel = step.technology
-    ? TECHNOLOGY_LABELS[step.technology as TechnologyType] || step.technology
-    : null;
-
-  return (
-    <div
-      className={`w-[258px] overflow-hidden rounded-2xl border transition-all duration-200 ${borderClass}`}
-    >
-      <div className={`h-1 w-full ${topBarColor}`} />
-
-      <div className="p-3.5">
-        <Handle
-          type="target"
-          position={Position.Left}
-          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0B0D12]"
-        />
-
-        {/* Top row */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-code text-[11px] font-semibold text-[#898E9A]">
-            0{index + 1} · {step.step_id}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${policyBadgeClass}`}
-          >
-            <PolicyIcon className="h-2.5 w-2.5" />
-            {POLICY_SHORT[step.automation_policy]}
-          </span>
-        </div>
-
-        {/* Title & role */}
-        <div className="mt-2 text-[13px] font-bold leading-snug text-[#0B0D12]">
-          {step.name}
-        </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#5C606B]">
-          <span className="font-semibold text-[#0B0D12]">{step.role}</span>
-          <span className="text-[#D0D5DD]">/</span>
-          <span>{ACTION_TYPE_LABELS[step.action_type] || step.action_type}</span>
-        </div>
-
-        {/* Proportional timeline bar */}
-        <div className="mt-3">
-          <div className="mb-1 flex items-center justify-between tabular-nums text-[11px]">
-            <span className="text-[#0B0D12]">
-              Раб: <strong>{fmtMin(activeVal)}</strong> м
-            </span>
-            <span className="text-[#5C606B]">
-              Ож: <strong>{fmtMin(waitVal)}</strong> м
-            </span>
-          </div>
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#E6E8EC]">
-            <div
-              style={{ width: `${activePct}%` }}
-              className={
-                (isDiff || isToBe) && hasImprovement ? "bg-[#0A9E58]" : "bg-[#0B0D12]"
-              }
-              title={`Активное время: ${fmtMin(activeVal)} мин`}
-            />
-            <div
-              style={{ width: `${waitPct}%` }}
-              className="bg-[#B8BEC9]"
-              title={`Ожидание: ${fmtMin(waitVal)} мин`}
-            />
-          </div>
-        </div>
-
-        {/* Diff / To-Be overlay */}
-        {(isToBe || isDiff) && (
-          <div className="mt-2.5 space-y-1.5 border-t border-[#E6E8EC] pt-2 text-[11px]">
-            {techLabel && (
-              <div className="inline-block rounded-lg bg-[#F2F3F5] px-2 py-0.5 text-[10px] font-bold text-[#0B0D12]">
-                {techLabel}
-              </div>
-            )}
-            {isDiff && (
-              <div className="flex items-center justify-between tabular-nums text-[11px]">
-                <span
-                  className={
-                    step.processing_delta_min > 1e-6
-                      ? "font-bold text-[#0A9E58]"
-                      : step.processing_delta_min < -1e-6
-                      ? "font-bold text-[#D9261A]"
-                      : "text-[#898E9A]"
-                  }
-                >
-                  Раб: {fmtSignedMin(step.processing_delta_min)}
-                </span>
-                <span
-                  className={
-                    step.waiting_delta_min > 1e-6
-                      ? "font-bold text-[#0A9E58]"
-                      : step.waiting_delta_min < -1e-6
-                      ? "font-bold text-[#D9261A]"
-                      : "text-[#898E9A]"
-                  }
-                >
-                  Ож: {fmtSignedMin(step.waiting_delta_min)}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="mt-2.5 flex items-center justify-between border-t border-[#F2F3F5] pt-2 text-[10px]">
-          <span className="tabular-nums font-medium text-[#5C606B]">
-            {fmtRub(isToBe ? step.to_be_monthly_cost_rub : step.as_is_monthly_cost_rub)} ₽/мес
-          </span>
-          <div className="flex items-center gap-1.5">
-            {step.error_rate !== null && (
-              <span
-                className={`tabular-nums ${
-                  step.error_rate >= 0.05 ? "font-bold text-[#D9261A]" : "text-[#898E9A]"
-                }`}
-              >
-                err {(step.error_rate * 100).toFixed(1)}%
-              </span>
-            )}
-            {heatmapOn && signals.length > 0 && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 font-bold ${
-                  hasHighSignal
-                    ? "bg-[#FEECEB] text-[#D9261A]"
-                    : "bg-[#FEF5E7] text-[#D97706]"
-                }`}
-              >
-                {signals.length} сигн.
-              </span>
-            )}
-          </div>
-        </div>
-
-        <Handle
-          type="source"
-          position={Position.Right}
-          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0B0D12]"
-        />
-      </div>
-    </div>
-  );
-}
-
-const nodeTypes = {
-  processStep: ProcessStepNode,
-};
 
 interface ProcessGraphCanvasProps {
   evaluation: EvaluationResult | null;
@@ -254,6 +25,34 @@ interface ProcessGraphCanvasProps {
   onSelectPreset: (presetKey: string) => void;
 }
 
+function StepBar({
+  activeMin,
+  waitMin,
+  maxTotal,
+}: {
+  activeMin: number;
+  waitMin: number;
+  maxTotal: number;
+}) {
+  const safeMax = Math.max(maxTotal, 1);
+  const activePct = Math.min((activeMin / safeMax) * 100, 100);
+  const waitPct = Math.min((waitMin / safeMax) * 100, Math.max(0, 100 - activePct));
+  return (
+    <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+      <div
+        style={{ width: `${activePct}%` }}
+        className="bg-[#E05247]"
+        title={`Активная работа: ${fmtMin(activeMin)} мин`}
+      />
+      <div
+        style={{ width: `${waitPct}%` }}
+        className="bar-hatched-dark"
+        title={`Ожидание: ${fmtMin(waitMin)} мин`}
+      />
+    </div>
+  );
+}
+
 export function ProcessGraphCanvas({
   evaluation,
   analysis,
@@ -269,97 +68,248 @@ export function ProcessGraphCanvas({
   onSelectDefaultSampleScenario,
   onSelectPreset,
 }: ProcessGraphCanvasProps) {
-  const { nodes, edges } = useMemo(() => {
-    if (!evaluation) return { nodes: [], edges: [] };
-
-    const signalsByStep = new Map<string, ProblemSignal[]>();
-    if (analysis) {
-      for (const rec of analysis.step_recommendations) {
-        signalsByStep.set(rec.step_id, rec.signals);
-      }
-    }
-
-    const maxCycle = Math.max(
-      ...evaluation.steps.map((s) =>
-        Math.max(
-          s.as_is_processing_min + s.as_is_waiting_min,
-          s.to_be_processing_min + s.to_be_waiting_min
-        )
-      ),
-      1
-    );
-
-    const cols = evaluation.steps.length > 4 ? 3 : evaluation.steps.length;
-    const flowNodes: Node<ProcessNodeData>[] = evaluation.steps.map((step, idx) => {
-      const row = Math.floor(idx / cols);
-      const col = idx % cols;
-      return {
-        id: step.step_id,
-        type: "processStep",
-        position: { x: col * 304, y: row * 272 + 20 },
-        data: {
-          index: idx,
-          step,
-          viewMode,
-          heatmapOn,
-          maxCycle,
-          signals: signalsByStep.get(step.step_id) || [],
-          selected: selectedStepId === step.step_id,
-        },
-        draggable: false,
-      };
-    });
-
-    const flowEdges: Edge[] = [];
-    for (const step of evaluation.steps) {
-      for (const target of step.next_steps) {
-        const isHighlighted = viewMode !== "as_is" && step.is_modified;
-        flowEdges.push({
-          id: `${step.step_id}->${target}`,
-          source: step.step_id,
-          target,
-          type: "smoothstep",
-          animated: isHighlighted,
-          style: {
-            stroke: isHighlighted ? "#EF3124" : "#9CA3AF",
-            strokeWidth: isHighlighted ? 2.2 : 1.75,
-          },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            color: isHighlighted ? "#EF3124" : "#9CA3AF",
-            width: 16,
-            height: 16,
-          },
-        });
-      }
-    }
-
-    return { nodes: flowNodes, edges: flowEdges };
-  }, [evaluation, analysis, viewMode, heatmapOn, selectedStepId]);
-
   if (!evaluation) return null;
 
+  const signalsByStep = new Map<string, ProblemSignal[]>();
+  if (analysis) {
+    for (const rec of analysis.step_recommendations) {
+      signalsByStep.set(rec.step_id, rec.signals);
+    }
+  }
+
+  const maxStepTotal = Math.max(
+    ...evaluation.steps.map((s) =>
+      Math.max(
+        s.as_is_processing_min + s.as_is_waiting_min,
+        s.to_be_processing_min + s.to_be_waiting_min
+      )
+    ),
+    1
+  );
+
+  // Build rows of 3 for boustrophedon snaking flow (01 -> 02 -> 03 -> ↓ -> 06 <- 05 <- 04)
+  const indexedSteps = evaluation.steps.map((step, idx) => ({ step, idx }));
+  const rows: Array<{
+    rowIndex: number;
+    isOdd: boolean;
+    slots: Array<{ step: StepEvaluation; idx: number } | null>;
+  }> = [];
+
+  for (let start = 0; start < indexedSteps.length; start += 3) {
+    const rowIndex = Math.floor(start / 3);
+    const isOdd = rowIndex % 2 === 1;
+    const chunk = indexedSteps.slice(start, start + 3);
+    if (isOdd) {
+      const reversed: Array<{ step: StepEvaluation; idx: number } | null> = [
+        ...chunk,
+      ].reverse();
+      while (reversed.length < 3) {
+        reversed.unshift(null);
+      }
+      rows.push({ rowIndex, isOdd, slots: reversed });
+    } else {
+      const normal: Array<{ step: StepEvaluation; idx: number } | null> = [...chunk];
+      while (normal.length < 3 && indexedSteps.length > 3) {
+        normal.push(null);
+      }
+      rows.push({ rowIndex, isOdd, slots: normal });
+    }
+  }
+
+  const renderStepCard = (step: StepEvaluation, idx: number) => {
+    const selected = selectedStepId === step.step_id;
+    const signals = signalsByStep.get(step.step_id) || [];
+    const hasHighSignal = signals.some((s) => s.severity === "high");
+    const hasMedSignal = signals.some((s) => s.severity === "medium");
+
+    const asIsTotal = step.as_is_processing_min + step.as_is_waiting_min;
+    const toBeTotal = step.to_be_processing_min + step.to_be_waiting_min;
+    const totalSaved = step.processing_delta_min + step.waiting_delta_min;
+
+    let cardClasses =
+      "border-white/[0.08] bg-[#1D1F24] hover:border-white/20 hover:-translate-y-0.5";
+    if (selected) {
+      cardClasses =
+        "border-[#EF3124]/65 bg-gradient-to-b from-[#2B181A] to-[#1D1F24] shadow-[0_0_0_1px_rgba(239,49,36,0.25)]";
+    } else if (heatmapOn && hasHighSignal) {
+      cardClasses =
+        "border-[#EF3124]/30 bg-[#1D1F24] hover:border-[#EF3124]/55";
+    } else if (heatmapOn && hasMedSignal) {
+      cardClasses =
+        "border-[#F59E0B]/30 bg-[#1D1F24] hover:border-[#F59E0B]/55";
+    }
+
+    const numStr = String(idx + 1).padStart(2, "0");
+
+    return (
+      <button
+        key={step.step_id}
+        type="button"
+        onClick={() => onSelectStep(step.step_id)}
+        className={`flex h-full w-full cursor-pointer flex-col justify-between rounded-[18px] border p-4 text-left transition-all duration-200 ${cardClasses}`}
+      >
+        <div>
+          {/* Header */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <span
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md tabular-nums text-[11px] font-bold ${
+                  selected
+                    ? "bg-[#EF3124]/25 text-[#FF8A80]"
+                    : "bg-white/10 text-[#A1A5B0]"
+                }`}
+              >
+                {numStr}
+              </span>
+              <div className="min-w-0">
+                <div className="text-[13px] font-bold leading-snug text-white">
+                  {step.name}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#9CA3AF]">{step.role}</div>
+              </div>
+            </div>
+
+            {step.automation_policy === "manual_only" ? (
+              <span
+                title="Только вручную (manual_only)"
+                className="shrink-0 rounded-md bg-[#F59E0B]/15 p-1 text-[#FBBF24]"
+              >
+                <Lock className="h-3 w-3" />
+              </span>
+            ) : step.automation_policy === "human_review" ? (
+              <span
+                title="Контроль человека (human_review)"
+                className="shrink-0 rounded-md bg-white/10 p-1 text-[#C4B5FD]"
+              >
+                <Eye className="h-3 w-3" />
+              </span>
+            ) : null}
+          </div>
+
+          {/* Metrics & Bars */}
+          {viewMode === "diff" ? (
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div>
+                <div className="text-[10px] font-medium text-[#8E939E]">As-Is</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-xs font-bold text-white">
+                    {fmtMin(asIsTotal)} мин
+                  </span>
+                  <span className="text-[10px] text-[#8E939E]">
+                    {fmtMin(step.as_is_processing_min)} + {fmtMin(step.as_is_waiting_min)}
+                  </span>
+                </div>
+                <StepBar
+                  activeMin={step.as_is_processing_min}
+                  waitMin={step.as_is_waiting_min}
+                  maxTotal={maxStepTotal}
+                />
+              </div>
+
+              <div>
+                <div className="text-[10px] font-medium text-[#8E939E]">To-Be</div>
+                <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-xs font-bold text-white">
+                    {fmtMin(toBeTotal)} мин
+                  </span>
+                  <span className="text-[10px] text-[#8E939E]">
+                    {fmtMin(step.to_be_processing_min)} + {fmtMin(step.to_be_waiting_min)}
+                  </span>
+                </div>
+                <StepBar
+                  activeMin={step.to_be_processing_min}
+                  waitMin={step.to_be_waiting_min}
+                  maxTotal={maxStepTotal}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4">
+              <div className="text-[10px] font-medium text-[#8E939E]">
+                {viewMode === "as_is" ? "As-Is" : "To-Be"}
+              </div>
+              <div className="mt-0.5 flex items-baseline justify-between gap-2 tabular-nums">
+                <span className="text-sm font-bold text-white">
+                  {fmtMin(viewMode === "as_is" ? asIsTotal : toBeTotal)} мин
+                </span>
+                <span className="text-[11px] text-[#9CA3AF]">
+                  {fmtMin(
+                    viewMode === "as_is" ? step.as_is_processing_min : step.to_be_processing_min
+                  )}{" "}
+                  +{" "}
+                  {fmtMin(
+                    viewMode === "as_is" ? step.as_is_waiting_min : step.to_be_waiting_min
+                  )}
+                </span>
+              </div>
+              <StepBar
+                activeMin={
+                  viewMode === "as_is" ? step.as_is_processing_min : step.to_be_processing_min
+                }
+                waitMin={
+                  viewMode === "as_is" ? step.as_is_waiting_min : step.to_be_waiting_min
+                }
+                maxTotal={maxStepTotal}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Footer: Effect */}
+        <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-[11px]">
+          <span className="text-[#8E939E]">Эффект</span>
+          <span
+            className={`tabular-nums font-bold ${
+              totalSaved > 1e-6
+                ? "text-[#4ADE80]"
+                : totalSaved < -1e-6
+                ? "text-[#FF8A80]"
+                : "text-[#8E939E]"
+            }`}
+          >
+            {fmtSignedMin(totalSaved)}
+          </span>
+        </div>
+      </button>
+    );
+  };
+
   return (
-    <div className="fintech-card flex flex-col overflow-hidden">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6E8EC] px-4 py-3">
+    <div className="dark-stage p-5 sm:p-6">
+      {/* Stage Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-white">Граф процесса</h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[11px] text-[#9CA3AF]">
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-2 w-3 rounded-xs bg-[#E05247]" />
+              Активная работа
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="bar-hatched-dark inline-block h-2 w-3 rounded-xs" />
+              Ожидание
+            </span>
+          </div>
+        </div>
+
+        {/* View Mode Pills + Heatmap */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl bg-[#F2F3F5] p-1 text-xs">
+          <div className="flex items-center rounded-xl bg-[#1F2126] p-1 text-xs">
             {(
               [
                 { id: "as_is", label: "As-Is" },
                 { id: "to_be", label: "To-Be" },
-                { id: "diff", label: "Сравнение (Diff)" },
+                { id: "diff", label: "Сравнение" },
               ] as const
             ).map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => onChangeViewMode(m.id)}
-                className={`cursor-pointer rounded-lg px-3 py-1 font-semibold transition-all duration-150 ${
+                className={`cursor-pointer rounded-lg px-3 py-1 font-semibold transition-colors ${
                   viewMode === m.id
-                    ? "bg-white text-[#0B0D12] shadow-xs"
-                    : "text-[#5C606B] hover:text-[#0B0D12]"
+                    ? "bg-[#111214] text-white ring-1 ring-white/15"
+                    : "text-[#9CA3AF] hover:text-white"
                 }`}
               >
                 {m.label}
@@ -370,107 +320,137 @@ export function ProcessGraphCanvas({
           <button
             type="button"
             onClick={onToggleHeatmap}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            title="Подсвечивать проблемные этапы"
+            className={`flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               heatmapOn
-                ? "border-[#D97706]/30 bg-[#FEF5E7] text-[#D97706]"
-                : "border-[#E6E8EC] bg-white text-[#5C606B] hover:text-[#0B0D12]"
+                ? "border-[#EF3124]/40 bg-[#EF3124]/15 text-[#FF8A80]"
+                : "border-white/10 bg-white/[0.04] text-[#9CA3AF] hover:text-white"
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
-            <span>Тепловая карта</span>
+            <span className="hidden sm:inline">Сигналы</span>
           </button>
         </div>
+      </div>
 
-        {/* Scenario presets */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-medium text-[#898E9A]">Сценарий:</span>
+      {/* Scenario Switcher Bar */}
+      <div className="mt-4 flex flex-wrap items-center gap-1.5 border-b border-white/[0.08] pb-4 text-xs">
+        <span className="mr-1 text-[#8E939E]">Сценарий:</span>
+        <button
+          type="button"
+          onClick={onSelectAsIsOnly}
+          className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+            activePresetKey === "as_is"
+              ? "bg-white text-[#111214]"
+              : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
+          }`}
+        >
+          Исходный As-Is
+        </button>
+
+        {hasDefaultSampleScenario && (
           <button
             type="button"
-            onClick={onSelectAsIsOnly}
-            className={`cursor-pointer rounded-xl px-2.5 py-1 font-semibold transition-colors ${
-              activePresetKey === "as_is"
-                ? "bg-[#0B0D12] text-white"
-                : "border border-[#E6E8EC] bg-white text-[#5C606B] hover:bg-[#F7F8FA] hover:text-[#0B0D12]"
+            onClick={onSelectDefaultSampleScenario}
+            className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              activePresetKey === "sample_default"
+                ? "bg-[#EF3124] text-white"
+                : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
             }`}
           >
-            Исходный As-Is
+            Демо To-Be (P001)
           </button>
+        )}
 
-          {hasDefaultSampleScenario && (
-            <button
-              type="button"
-              onClick={onSelectDefaultSampleScenario}
-              className={`cursor-pointer rounded-xl px-2.5 py-1 font-semibold transition-colors ${
-                activePresetKey === "sample_default"
-                  ? "bg-[#EF3124] text-white"
-                  : "border border-[#E6E8EC] bg-white text-[#5C606B] hover:bg-[#F7F8FA] hover:text-[#0B0D12]"
-              }`}
-            >
-              Демо To-Be (P001)
-            </button>
-          )}
+        {analysis?.scenarios.map((preset) => (
+          <button
+            key={preset.key}
+            type="button"
+            onClick={() => onSelectPreset(preset.key)}
+            title={preset.description}
+            className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              activePresetKey === preset.key
+                ? "bg-[#EF3124] text-white"
+                : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
+            }`}
+          >
+            {preset.label}
+          </button>
+        ))}
 
-          {analysis?.scenarios.map((preset) => (
-            <button
-              key={preset.key}
-              type="button"
-              onClick={() => onSelectPreset(preset.key)}
-              title={preset.description}
-              className={`cursor-pointer rounded-xl px-2.5 py-1 font-semibold transition-colors ${
-                activePresetKey === preset.key
-                  ? "bg-[#EF3124] text-white"
-                  : "border border-[#E6E8EC] bg-white text-[#5C606B] hover:bg-[#F7F8FA] hover:text-[#0B0D12]"
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
-
-          {activePresetKey === "custom" && (
-            <span className="rounded-xl bg-[#EEF0FE] px-2.5 py-1 font-semibold text-[#3B49DF]">
-              Свой сценарий
-            </span>
-          )}
-        </div>
+        {activePresetKey === "custom" && (
+          <span className="rounded-lg bg-[#EF3124]/20 px-2.5 py-1 font-semibold text-[#FF8A80]">
+            Свой сценарий
+          </span>
+        )}
       </div>
 
-      {/* React Flow Blueprint Canvas */}
-      <div className="h-[510px] w-full bg-[#F7F8FA]">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          onNodeClick={(_, node) => onSelectStep(node.id)}
-          fitView
-          fitViewOptions={{ padding: 0.16 }}
-          minZoom={0.35}
-          maxZoom={1.5}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="#D4D8E1" />
-          <Controls position="bottom-right" orientation="horizontal" showInteractive={false} />
-        </ReactFlow>
-      </div>
+      {/* Snaking 3-Column Step Flow Grid */}
+      <div className="mt-5 space-y-2.5">
+        {rows.map((row, rIdx) => {
+          const hasNextRow = rIdx < rows.length - 1;
+          // For 1-3 steps, use exact grid cols matching step count
+          const gridColsClass =
+            evaluation.steps.length === 1
+              ? "grid-cols-1"
+              : evaluation.steps.length === 2
+              ? "grid-cols-1 md:grid-cols-[1fr_auto_1fr]"
+              : "grid-cols-1 md:grid-cols-[1fr_20px_1fr_20px_1fr]";
 
-      {/* Compact legend bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E8EC] bg-white px-4 py-2.5 text-[11px] text-[#5C606B]">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-2 w-3 rounded-xs bg-[#0B0D12]" />
-            Активная работа
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-2 w-3 rounded-xs bg-[#0A9E58]" />
-            Ускорение в To-Be
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-2 w-3 rounded-xs bg-[#B8BEC9]" />
-            Ожидание (без стоимости)
-          </span>
-        </div>
-        <span className="tabular-nums text-[#898E9A]">
-          Граф To-Be сохраняет {evaluation.steps.length} этапов и связи
-        </span>
+          return (
+            <div key={row.rowIndex}>
+              <div className={`grid items-stretch gap-2.5 md:gap-1.5 ${gridColsClass}`}>
+                {row.slots.map((slot, sIdx) => {
+                  const connector =
+                    sIdx < row.slots.length - 1 ? (
+                      <div
+                        key={`conn-${row.rowIndex}-${sIdx}`}
+                        className="hidden items-center justify-center text-[#6B7280] md:flex"
+                      >
+                        {slot !== null && row.slots[sIdx + 1] !== null ? (
+                          row.isOdd ? (
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                          ) : (
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          )
+                        ) : null}
+                      </div>
+                    ) : null;
+
+                  return (
+                    <>
+                      <div key={`slot-${row.rowIndex}-${sIdx}`} className="min-w-0">
+                        {slot ? renderStepCard(slot.step, slot.idx) : null}
+                      </div>
+                      {connector}
+                    </>
+                  );
+                })}
+              </div>
+
+              {/* Row-turn downward arrow */}
+              {hasNextRow && (
+                <div className="hidden grid-cols-[1fr_20px_1fr_20px_1fr] py-1 md:grid">
+                  {row.isOdd ? (
+                    <div className="flex justify-center text-[#6B7280]">
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </div>
+                  ) : (
+                    <>
+                      <div />
+                      <div />
+                      <div />
+                      <div />
+                      <div className="flex justify-center text-[#6B7280]">
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

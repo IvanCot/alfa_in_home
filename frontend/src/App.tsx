@@ -15,9 +15,8 @@ import { KpiLedgerStrip } from "./components/KpiLedgerStrip";
 import { LabTab } from "./components/LabTab";
 import { PrintReport } from "./components/PrintReport";
 import { ProcessGraphCanvas, type GraphViewMode } from "./components/ProcessGraphCanvas";
-import { Sidebar, type MainTab } from "./components/Sidebar";
 import { StepInspectorDrawer } from "./components/StepInspectorDrawer";
-import { TopBar } from "./components/TopBar";
+import { TopBar, type MainTab } from "./components/TopBar";
 import type {
   AnalysisResult,
   ComparisonContext,
@@ -59,7 +58,6 @@ export default function App() {
   const [heatmapOn, setHeatmapOn] = useState(true);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [activePresetKey, setActivePresetKey] = useState<string>("as_is");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [useLlm, setUseLlm] = useState(false);
   const [customApiKey, setCustomApiKey] = useState("");
@@ -133,6 +131,7 @@ export default function App() {
     setActivePresetKey(presetKey);
     setSelectedStepId(proc.steps[0]?.step_id || null);
     setViewMode(pairedScenario ? "diff" : "as_is");
+    setAnalysis(null);
     await runAnalysis(proc, llmOverride ?? useLlm, {});
     return [];
   };
@@ -309,21 +308,19 @@ export default function App() {
     downloadJson(`${asIsProcess.process_id}.json`, asIsProcess);
   };
 
-  const selectedStepEval =
-    evaluation?.steps.find((s) => s.step_id === selectedStepId) || null;
+  const selectedIdx =
+    evaluation?.steps.findIndex((s) => s.step_id === selectedStepId) ?? -1;
+  const selectedStepEval = selectedIdx >= 0 && evaluation ? evaluation.steps[selectedIdx] : null;
   const selectedStepRec =
     analysis?.step_recommendations.find((r) => r.step_id === selectedStepId) || null;
   const selectedOverride =
     scenario?.step_overrides.find((o) => o.step_id === selectedStepId) || null;
 
   return (
-    <div className="flex min-h-screen bg-[#F2F3F5] text-[#0B0D12]">
-      <Sidebar
+    <div className="min-h-screen bg-[#F6F7F8] text-[#111214]">
+      <TopBar
         activeTab={activeTab}
         onChangeTab={setActiveTab}
-        samples={samples}
-        activeProcess={asIsProcess}
-        evaluation={evaluation}
         analysis={analysis}
         health={health}
         analysisMode={analysis?.mode_info || null}
@@ -336,127 +333,121 @@ export default function App() {
         onChangeApiKey={setCustomApiKey}
         customModel={customModel}
         onChangeModel={setCustomModel}
-        onSelectSample={handleSelectSample}
         onOpenImport={() => setImportOpen(true)}
-        comparisonContext={comparisonContext}
-        onApplyContext={handleApplyContext}
-        onResetContext={handleResetContext}
-        onResetToBe={handleResetToBe}
-        hasActiveScenario={Boolean(scenario)}
-        loading={loading}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
+        onExportToBe={handleExportToBe}
+        onExportAsIs={handleExportAsIs}
+        onPrintPdf={() => window.print()}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
+      <main className="no-print mx-auto max-w-[1320px] space-y-5 px-4 py-7 sm:px-6">
+        {globalError && (
+          <div className="flex items-center justify-between rounded-2xl border border-[#EF3124]/30 bg-[#FEECEB] px-4 py-3 text-xs font-medium text-[#B42318]">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#EF3124]" />
+              <span>{globalError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setGlobalError(null)}
+              className="cursor-pointer font-semibold text-[#111214] underline"
+            >
+              Скрыть
+            </button>
+          </div>
+        )}
+
+        <KpiLedgerStrip
           activeProcess={asIsProcess}
+          samples={samples}
           evaluation={evaluation}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onExportToBe={handleExportToBe}
-          onExportAsIs={handleExportAsIs}
-          onPrintPdf={() => window.print()}
+          onSelectSample={handleSelectSample}
+          onApplyContext={handleApplyContext}
+          onResetContext={handleResetContext}
+          onResetToBe={handleResetToBe}
+          hasActiveScenario={Boolean(scenario)}
+          loading={loading}
         />
 
-        <main className="no-print flex-1 space-y-4 p-4 sm:p-6">
-          {globalError && (
-            <div className="flex items-center justify-between rounded-2xl border border-[#EF3124]/30 bg-[#FEECEB] px-4 py-3 text-xs font-medium text-[#B42318]">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-[#EF3124]" />
-                <span>{globalError}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setGlobalError(null)}
-                className="cursor-pointer font-semibold text-[#0B0D12] underline"
-              >
-                Скрыть
-              </button>
+        <div key={activeTab} className="view-enter">
+          {loading && !evaluation ? (
+            <div className="editorial-card p-12 text-center text-sm text-[#6B7280]">
+              Загрузка и расчёт модели процесса...
             </div>
-          )}
-
-          <KpiLedgerStrip evaluation={evaluation} />
-
-          <div key={activeTab} className="view-enter">
-            {loading && !evaluation ? (
-              <div className="fintech-card p-12 text-center text-sm text-[#5C606B]">
-                Загрузка и расчёт модели процесса...
+          ) : activeTab === "graph" ? (
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <ProcessGraphCanvas
+                  evaluation={evaluation}
+                  analysis={analysis}
+                  viewMode={viewMode}
+                  onChangeViewMode={setViewMode}
+                  selectedStepId={selectedStepId}
+                  onSelectStep={setSelectedStepId}
+                  heatmapOn={heatmapOn}
+                  onToggleHeatmap={() => setHeatmapOn((v) => !v)}
+                  activePresetKey={activePresetKey}
+                  hasDefaultSampleScenario={Boolean(defaultSampleScenario)}
+                  onSelectAsIsOnly={handleResetToBe}
+                  onSelectDefaultSampleScenario={handleSelectDefaultSampleScenario}
+                  onSelectPreset={handleSelectPreset}
+                />
               </div>
-            ) : activeTab === "graph" ? (
-              <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-                <div className="xl:col-span-8">
-                  <ProcessGraphCanvas
-                    evaluation={evaluation}
-                    analysis={analysis}
-                    viewMode={viewMode}
-                    onChangeViewMode={setViewMode}
-                    selectedStepId={selectedStepId}
-                    onSelectStep={setSelectedStepId}
-                    heatmapOn={heatmapOn}
-                    onToggleHeatmap={() => setHeatmapOn((v) => !v)}
-                    activePresetKey={activePresetKey}
-                    hasDefaultSampleScenario={Boolean(defaultSampleScenario)}
-                    onSelectAsIsOnly={handleResetToBe}
-                    onSelectDefaultSampleScenario={handleSelectDefaultSampleScenario}
-                    onSelectPreset={handleSelectPreset}
-                  />
-                </div>
-                <div className="xl:col-span-4">
-                  <StepInspectorDrawer
-                    step={selectedStepEval}
-                    recommendation={selectedStepRec}
-                    currentOverride={selectedOverride}
-                    onApplyStepOverride={handleApplyStepOverride}
-                    onClearStepOverride={handleClearStepOverride}
-                  />
-                </div>
+              <div className="lg:col-span-4">
+                <StepInspectorDrawer
+                  step={selectedStepEval}
+                  stepIndex={selectedIdx >= 0 ? selectedIdx : 0}
+                  recommendation={selectedStepRec}
+                  currentOverride={selectedOverride}
+                  onApplyStepOverride={handleApplyStepOverride}
+                  onClearStepOverride={handleClearStepOverride}
+                />
               </div>
-            ) : activeTab === "analysis" ? (
-              <AnalysisTab
-                analysis={analysis}
-                analyzing={analyzing}
-                useLlm={useLlm}
-                onRunAnalysis={(withLlm) => {
-                  setUseLlm(withLlm);
-                  if (asIsProcess) runAnalysis(asIsProcess, withLlm, comparisonContext);
-                }}
-                onApplyRecommendedPreset={(presetKey) => {
-                  handleSelectPreset(presetKey);
-                  setActiveTab("graph");
-                }}
-                onFocusStep={(stepId) => {
-                  setSelectedStepId(stepId);
-                  setActiveTab("graph");
-                }}
-              />
-            ) : activeTab === "comparison" ? (
-              <ComparisonTab
-                evaluation={evaluation}
-                analysis={analysis}
-                activePresetKey={activePresetKey}
-                onSelectPreset={handleSelectPreset}
-                onSelectAsIs={handleResetToBe}
-              />
-            ) : (
-              <LabTab
-                process={asIsProcess}
-                scenario={scenario}
-                comparisonContext={comparisonContext}
-                evaluation={evaluation}
-                useLlm={useLlm}
-                customApiKey={customApiKey}
-                customModel={customModel}
-              />
-            )}
-          </div>
-
-          {evaluation && (
-            <footer className="border-t border-[#E6E8EC] pt-3 text-[11px] text-[#898E9A]">
-              {evaluation.delta.disclaimer}
-            </footer>
+            </div>
+          ) : activeTab === "analysis" ? (
+            <AnalysisTab
+              analysis={analysis}
+              analyzing={analyzing}
+              useLlm={useLlm}
+              onRunAnalysis={(withLlm) => {
+                setUseLlm(withLlm);
+                if (asIsProcess) runAnalysis(asIsProcess, withLlm, comparisonContext);
+              }}
+              onApplyRecommendedPreset={(presetKey) => {
+                handleSelectPreset(presetKey);
+                setActiveTab("graph");
+              }}
+              onFocusStep={(stepId) => {
+                setSelectedStepId(stepId);
+                setActiveTab("graph");
+              }}
+            />
+          ) : activeTab === "comparison" ? (
+            <ComparisonTab
+              evaluation={evaluation}
+              analysis={analysis}
+              activePresetKey={activePresetKey}
+              onSelectPreset={handleSelectPreset}
+              onSelectAsIs={handleResetToBe}
+            />
+          ) : (
+            <LabTab
+              process={asIsProcess}
+              scenario={scenario}
+              comparisonContext={comparisonContext}
+              evaluation={evaluation}
+              useLlm={useLlm}
+              customApiKey={customApiKey}
+              customModel={customModel}
+            />
           )}
-        </main>
-      </div>
+        </div>
+
+        {evaluation && (
+          <footer className="pt-1 text-[11px] text-[#9CA3AF]">
+            {evaluation.delta.disclaimer}
+          </footer>
+        )}
+      </main>
 
       <ImportModal
         open={importOpen}

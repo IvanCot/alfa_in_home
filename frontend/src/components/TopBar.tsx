@@ -1,139 +1,261 @@
 import { useState } from "react";
-import { Download, FileText, Info, Menu, Printer } from "lucide-react";
-import type { EvaluationResult, ProcessData } from "../types";
+import {
+  CheckCircle2,
+  Cpu,
+  Download,
+  FileText,
+  Printer,
+  Settings2,
+  Sparkles,
+  Upload,
+} from "lucide-react";
+import type { AnalysisModeInfo, AnalysisResult, HealthInfo } from "../types";
+
+export type MainTab = "graph" | "analysis" | "comparison" | "lab";
 
 interface TopBarProps {
-  activeProcess: ProcessData | null;
-  evaluation: EvaluationResult | null;
-  onOpenMobileMenu: () => void;
+  activeTab: MainTab;
+  onChangeTab: (tab: MainTab) => void;
+  analysis: AnalysisResult | null;
+  health: HealthInfo | null;
+  analysisMode: AnalysisModeInfo | null;
+  useLlm: boolean;
+  onToggleLlm: (val: boolean) => void;
+  customApiKey: string;
+  onChangeApiKey: (val: string) => void;
+  customModel: string;
+  onChangeModel: (val: string) => void;
+  onOpenImport: () => void;
   onExportToBe: () => void;
   onExportAsIs: () => void;
   onPrintPdf: () => void;
 }
 
 export function TopBar({
-  activeProcess,
-  evaluation,
-  onOpenMobileMenu,
+  activeTab,
+  onChangeTab,
+  analysis,
+  health,
+  analysisMode,
+  useLlm,
+  onToggleLlm,
+  customApiKey,
+  onChangeApiKey,
+  customModel,
+  onChangeModel,
+  onOpenImport,
   onExportToBe,
   onExportAsIs,
   onPrintPdf,
 }: TopBarProps) {
-  const [showWarnings, setShowWarnings] = useState(false);
+  const [showLlmPopover, setShowLlmPopover] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
-  const warnings = evaluation?.warnings ?? [];
+  const isHybridActive = analysisMode?.mode === "hybrid_llm";
+  const llmAvailable = Boolean(health?.llm_configured || customApiKey.trim());
+  const actionableCount = analysis
+    ? analysis.step_recommendations.filter((r) => r.action_needed).length
+    : 0;
+  const isNoChanges = analysis?.overall_verdict === "no_changes_needed";
+
+  const navItems: Array<{ id: MainTab; label: string; badge?: string }> = [
+    { id: "graph", label: "Граф процесса" },
+    {
+      id: "analysis",
+      label: "Анализ и технологии",
+      badge: analysis ? (isNoChanges ? "Оптимально" : String(actionableCount)) : undefined,
+    },
+    { id: "comparison", label: "Сравнение и TCO" },
+    { id: "lab", label: "Лаборатория и чат" },
+  ];
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#E6E8EC] bg-[#F2F3F5]/85 backdrop-blur-md">
-      <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            aria-label="Открыть навигацию"
-            className="cursor-pointer rounded-xl border border-[#E6E8EC] bg-white p-2 text-[#5C606B] hover:text-[#0B0D12] lg:hidden"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-
-          {activeProcess ? (
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="shrink-0 rounded-lg bg-[#0B0D12] px-2 py-0.5 font-code text-xs font-semibold text-white">
-                {activeProcess.process_id}
-              </span>
-              <h1 className="truncate text-base font-bold tracking-tight text-[#0B0D12] sm:text-lg">
-                {activeProcess.name}
-              </h1>
-              {evaluation?.scenario_name && (
-                <span className="hidden shrink-0 rounded-full bg-[#E7F7EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A9E58] md:inline-flex">
-                  {evaluation.scenario_name}
-                </span>
-              )}
-            </div>
-          ) : (
-            <h1 className="text-base font-bold text-[#0B0D12]">AI Process Architect</h1>
-          )}
+    <header className="no-print sticky top-0 z-40 bg-[#111214] text-white">
+      <div className="mx-auto flex h-[60px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Left: Crimson Emblem + Product Name */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF3124] text-white shadow-[0_2px_10px_rgba(239,49,36,0.35)]">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+            >
+              <path d="M12 3l8 9-8 9-8-9 8-9z" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <span className="text-[15px] font-bold tracking-tight text-white">
+            AI Process Architect
+          </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {warnings.length > 0 && (
-            <div className="relative">
+        {/* Center: Clean Editorial Nav Links */}
+        <nav
+          className="hidden items-center gap-1 md:flex"
+          aria-label="Основная навигация"
+        >
+          {navItems.map((item) => {
+            const active = activeTab === item.id;
+            return (
               <button
+                key={item.id}
                 type="button"
-                onClick={() => {
-                  setShowWarnings((v) => !v);
-                  setShowExportMenu(false);
-                }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#5C606B] transition-colors hover:border-[#D0D5DD] hover:text-[#0B0D12]"
+                onClick={() => onChangeTab(item.id)}
+                className={`relative flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  active ? "text-white" : "text-[#9CA3AF] hover:text-white"
+                }`}
               >
-                <Info className="h-3.5 w-3.5 text-[#EF3124]" />
-                <span className="hidden sm:inline">Примечания ({warnings.length})</span>
+                <span>{item.label}</span>
+                {item.badge && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      isNoChanges
+                        ? "bg-[#10B981]/20 text-[#34D399]"
+                        : "bg-[#EF3124]/25 text-[#FF8A80]"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+                {active && (
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#EF3124]" />
+                )}
               </button>
+            );
+          })}
+        </nav>
 
-              {showWarnings && (
-                <div className="modal-pop absolute right-0 top-full z-40 mt-2 w-96 rounded-2xl border border-[#E6E8EC] bg-white p-4 shadow-xl">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#0B0D12]">
-                      Примечания методики расчёта
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowWarnings(false)}
-                      className="cursor-pointer text-[11px] font-medium text-[#5C606B] hover:text-[#0B0D12]"
-                    >
-                      Закрыть
-                    </button>
-                  </div>
-                  <div className="space-y-1.5 text-xs text-[#5C606B]">
-                    {warnings.map((w, i) => (
-                      <div
-                        key={i}
-                        className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3 py-2"
-                      >
-                        {w.message}
-                      </div>
-                    ))}
-                  </div>
+        {/* Right: Mode + Export + Primary Crimson Upload CTA */}
+        <div className="flex shrink-0 items-center gap-2">
+          {/* LLM Mode Toggle Popover */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowLlmPopover((v) => !v);
+                setShowExportMenu(false);
+              }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/[0.14]"
+              title="Настройки режима анализа (Локально / Гибрид LLM)"
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isHybridActive ? "bg-[#EF3124]" : "bg-[#10B981]"
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {isHybridActive ? "Гибрид LLM" : "Локально"}
+              </span>
+              <Settings2 className="h-3.5 w-3.5 text-[#9CA3AF]" />
+            </button>
+
+            {showLlmPopover && (
+              <div className="modal-pop absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-[#111214] shadow-2xl">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="text-xs font-bold">Режим движка анализа</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowLlmPopover(false)}
+                    className="cursor-pointer text-[11px] font-medium text-[#6B7280] hover:text-[#111214]"
+                  >
+                    Закрыть
+                  </button>
                 </div>
-              )}
-            </div>
-          )}
 
-          <button
-            type="button"
-            onClick={onPrintPdf}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B0D12] transition-colors hover:border-[#D0D5DD] hover:bg-[#F7F8FA] sm:flex"
-          >
-            <Printer className="h-3.5 w-3.5 text-[#EF3124]" />
-            <span>PDF-отчёт</span>
-          </button>
+                <label className="mb-3 flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
+                  <input
+                    type="checkbox"
+                    checked={useLlm}
+                    onChange={(e) => onToggleLlm(e.target.checked)}
+                    className="mt-0.5 accent-[#EF3124]"
+                  />
+                  <div className="text-xs">
+                    <div className="flex items-center gap-1 font-semibold">
+                      <Sparkles className="h-3.5 w-3.5 text-[#EF3124]" />
+                      <span>Гибрид с OpenRouter LLM</span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#6B7280]">
+                      Расчёты и ограничения всегда детерминированы; LLM усиливает аргументы, риски и чат.
+                    </div>
+                  </div>
+                </label>
 
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
+                      Модель OpenRouter
+                    </label>
+                    <input
+                      type="text"
+                      value={customModel}
+                      onChange={(e) => onChangeModel(e.target.value)}
+                      placeholder={health?.default_model || "openai/gpt-4o-mini"}
+                      className="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] px-2.5 py-1.5 font-code text-[11px] text-[#111214]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
+                      Свой API-ключ (опционально)
+                    </label>
+                    <input
+                      type="password"
+                      value={customApiKey}
+                      onChange={(e) => onChangeApiKey(e.target.value)}
+                      placeholder={health?.llm_configured ? "Настроен в .env" : "sk-or-v1-..."}
+                      className="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] px-2.5 py-1.5 font-code text-[11px] text-[#111214]"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#6B7280]">
+                    {llmAvailable ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
+                    ) : (
+                      <Cpu className="h-3.5 w-3.5 text-[#6B7280]" />
+                    )}
+                    <span>
+                      {llmAvailable
+                        ? `Готово (${analysisMode?.llm_model || health?.default_model})`
+                        : "Ключ не задан — работает локальное ядро"}
+                    </span>
+                  </div>
+                  {analysisMode?.fallback_reason && (
+                    <div className="rounded-lg bg-[#FEF5E7] px-2.5 py-1.5 text-[11px] text-[#B45309]">
+                      Fallback: {analysisMode.fallback_reason}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Export Dropdown */}
           <div className="relative">
             <button
               type="button"
               onClick={() => {
                 setShowExportMenu((v) => !v);
-                setShowWarnings(false);
+                setShowLlmPopover(false);
               }}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B0D12] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#222630]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/[0.14]"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Экспорт JSON</span>
+              <span className="hidden sm:inline">Экспорт</span>
             </button>
 
             {showExportMenu && (
-              <div className="modal-pop absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-[#E6E8EC] bg-white p-1.5 shadow-xl">
+              <div className="modal-pop absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 text-[#111214] shadow-2xl">
                 <button
                   type="button"
                   onClick={() => {
                     setShowExportMenu(false);
                     onExportToBe();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#0B0D12] hover:bg-[#F7F8FA]"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#EF3124]" />
-                  <span>Скачать сценарий to_be.json</span>
+                  <span>Скачать to_be.json</span>
                 </button>
                 <button
                   type="button"
@@ -141,27 +263,53 @@ export function TopBar({
                     setShowExportMenu(false);
                     onExportAsIs();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#0B0D12] hover:bg-[#F7F8FA]"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[#5C606B]" />
+                  <FileText className="h-3.5 w-3.5 text-[#6B7280]" />
                   <span>Скачать исходный As-Is JSON</span>
                 </button>
-                <div className="my-1 border-t border-[#E6E8EC] sm:hidden" />
+                <div className="my-1 border-t border-[#E5E7EB]" />
                 <button
                   type="button"
                   onClick={() => {
                     setShowExportMenu(false);
                     onPrintPdf();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#0B0D12] hover:bg-[#F7F8FA] sm:hidden"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
-                  <Printer className="h-3.5 w-3.5 text-[#EF3124]" />
-                  <span>Печать / PDF-отчёт</span>
+                  <Printer className="h-3.5 w-3.5 text-[#10B981]" />
+                  <span>Печать / Сохранить PDF</span>
                 </button>
               </div>
             )}
           </div>
+
+          {/* Primary Crimson Upload CTA */}
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#EF3124] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D9261A]"
+          >
+            <span>Загрузить JSON</span>
+            <Upload className="h-3.5 w-3.5" />
+          </button>
         </div>
+      </div>
+
+      {/* Mobile Nav Bar */}
+      <div className="flex gap-1 overflow-x-auto border-t border-white/10 px-4 py-1.5 md:hidden">
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onChangeTab(item.id)}
+            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
+              activeTab === item.id ? "bg-white/15 text-white" : "text-[#9CA3AF]"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
     </header>
   );
