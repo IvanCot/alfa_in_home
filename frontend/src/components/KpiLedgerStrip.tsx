@@ -299,9 +299,9 @@ export function KpiLedgerStrip({
               <span
                 className={`rounded-full px-3 py-1 tabular-nums text-xs font-bold ${
                   cycleSaved > 1e-6
-                    ? "bg-[#3A191B] text-[#FF8A80]"
+                    ? "bg-[#10B981]/20 text-[#4ADE80]"
                     : cycleSaved < -1e-6
-                    ? "bg-[#EF3124]/30 text-[#FCA5A5]"
+                    ? "bg-[#EF3124]/25 text-[#FF8A80]"
                     : "bg-white/10 text-[#9CA3AF]"
                 }`}
               >
@@ -391,7 +391,7 @@ export function KpiLedgerStrip({
           {renderInspector("waiting_minutes", "Время ожидания")}
         </div>
 
-        {/* Card 3: Conditional Gross Savings (Blush Card matching mockup) */}
+        {/* Card 3: Conditional Gross Savings */}
         <div className="relative">
           <button
             type="button"
@@ -400,7 +400,13 @@ export function KpiLedgerStrip({
                 openTrace === "monthly_labor_cost_rub" ? null : "monthly_labor_cost_rub"
               )
             }
-            className="editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between rounded-[20px] border border-[#FCD6D2] bg-[#FFF1EF] p-5 text-left shadow-[0_2px_12px_rgba(239,49,36,0.05)]"
+            className={`editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between rounded-[20px] border p-5 text-left ${
+              grossSaving > 1e-6
+                ? "border-[#BBF7D0] bg-[#ECFDF5] shadow-[0_2px_12px_rgba(10,158,88,0.06)]"
+                : grossSaving < -1e-6
+                ? "border-[#FCD6D2] bg-[#FFF1EF] shadow-[0_2px_12px_rgba(239,49,36,0.05)]"
+                : "border-[#E5E7EB] bg-white shadow-[0_2px_12px_rgba(17,18,20,0.03)]"
+            }`}
           >
             <div className="flex w-full items-center justify-between">
               <span className="text-xs font-semibold text-[#6B7280]">
@@ -414,7 +420,11 @@ export function KpiLedgerStrip({
               <div className="flex items-baseline gap-1.5 tabular-nums">
                 <span
                   className={`text-[26px] font-extrabold tracking-tight ${
-                    grossSaving < -1e-6 ? "text-[#B42318]" : "text-[#D9261A]"
+                    grossSaving > 1e-6
+                      ? "text-[#0A9E58]"
+                      : grossSaving < -1e-6
+                      ? "text-[#D9261A]"
+                      : "text-[#111214]"
                   }`}
                 >
                   <AnimatedNumber
