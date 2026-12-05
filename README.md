@@ -7,7 +7,7 @@
 
 ### Материалы защиты
 - **Презентация:** [presentation/index.html](presentation/index.html) (интерактивная HTML-презентация с видео-демо — открыть напрямую в браузере или через `python -m http.server 8090 --directory presentation`)
-- **Скринкаст:** `TODO: добавить ссылку`
+- **Скринкаст:** [Screencast.mp4](presentation/Screencast.mp4) (1:50)
 - **Защищает:** Лосев Ярослав
 
 ---
