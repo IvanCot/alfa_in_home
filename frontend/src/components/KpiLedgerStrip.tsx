@@ -4,6 +4,7 @@ import type { ComparisonContext, EvaluationResult, ProcessData, SampleMeta } fro
 import { fmtHours, fmtMin, fmtPct, fmtRub, fmtSignedMin } from "../utils/format";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { InfoTooltip } from "./InfoTooltip";
+import { KpiCalculationDialog, type KpiCalculationMetric } from "./KpiCalculationDialog";
 
 interface KpiLedgerStripProps {
   activeProcess: ProcessData | null;
@@ -16,13 +17,6 @@ interface KpiLedgerStripProps {
   hasActiveScenario: boolean;
   loading: boolean;
 }
-
-type TraceKey =
-  | "active_minutes"
-  | "waiting_minutes"
-  | "cycle_minutes"
-  | "monthly_labor_hours"
-  | "monthly_labor_cost_rub";
 
 function pluralSteps(n: number): string {
   const mod10 = n % 10;
@@ -43,7 +37,7 @@ export function KpiLedgerStrip({
   hasActiveScenario,
   loading,
 }: KpiLedgerStripProps) {
-  const [openTrace, setOpenTrace] = useState<TraceKey | null>(null);
+  const [selectedMetric, setSelectedMetric] = useState<KpiCalculationMetric | null>(null);
   const [showWarnings, setShowWarnings] = useState(false);
   const [volInput, setVolInput] = useState("");
   const [rateInput, setRateInput] = useState("");
@@ -69,53 +63,6 @@ export function KpiLedgerStrip({
     if (Number.isNaN(parsedVol) || parsedVol < 1) return;
     if (Number.isNaN(parsedRate) || parsedRate < 0) return;
     onApplyContext({ monthly_volume: parsedVol, hourly_cost_rub: parsedRate });
-  };
-
-  const renderInspector = (key: TraceKey, title: string, alignRight = false) => {
-    if (openTrace !== key) return null;
-    return (
-      <div
-        className={`modal-pop absolute top-full z-40 mt-2 w-80 max-w-full rounded-2xl bg-[#111214] p-4 text-white shadow-2xl ${
-          alignRight ? "right-0" : "left-0"
-        }`}
-      >
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <span className="text-xs font-bold text-white">Формула: {title}</span>
-          <button
-            type="button"
-            onClick={() => setOpenTrace(null)}
-            className="shrink-0 cursor-pointer text-[11px] font-medium text-[#9CA3AF] hover:text-white"
-          >
-            Закрыть
-          </button>
-        </div>
-        <div className="space-y-2 text-[11px]">
-          <div className="rounded-xl bg-white/[0.06] p-2.5">
-            <div className="font-semibold text-[#9CA3AF]">As-Is:</div>
-            <div className="mt-0.5 break-words font-code text-white">
-              {as_is_kpis.formula_traces[key]}
-            </div>
-          </div>
-          <div className="rounded-xl border border-[#EF3124]/40 bg-[#EF3124]/15 p-2.5">
-            <div className="font-semibold text-[#FCA5A5]">To-Be:</div>
-            <div className="mt-0.5 break-words font-code text-white">
-              {to_be_kpis.formula_traces[key]}
-            </div>
-          </div>
-          {key === "monthly_labor_cost_rub" && (
-            <div className="space-y-1.5 pt-1 text-[11px]">
-              <div className="rounded-xl bg-white/[0.06] p-2 font-code text-white/90">
-                Трудозатраты: {to_be_kpis.formula_traces.monthly_labor_hours}
-              </div>
-              <div className="flex items-start gap-1.5 text-[#FCD34D]">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{delta.disclaimer}</span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
   };
 
   const cycleSaved = delta.cycle_saved_per_case_min;
@@ -284,16 +231,17 @@ export function KpiLedgerStrip({
           <InfoTooltip
             title="Длительность цикла"
             description="Работа и ожидание по всем этапам одной заявки."
-            footer="Нажмите, чтобы открыть формулу."
+            footer="Нажмите, чтобы увидеть расчёт."
             align="right"
             widthClass="w-72"
             className="h-full w-full"
-            disabled={openTrace === "cycle_minutes"}
+            disabled={selectedMetric === "cycle_minutes"}
           >
             <button
               type="button"
-              aria-expanded={openTrace === "cycle_minutes"}
-              onClick={() => setOpenTrace(openTrace === "cycle_minutes" ? null : "cycle_minutes")}
+              aria-haspopup="dialog"
+              aria-expanded={selectedMetric === "cycle_minutes"}
+              onClick={() => setSelectedMetric("cycle_minutes")}
               className="dark-stage relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-7 text-left transition-transform duration-200 hover:-translate-y-0.5"
             >
             {/* Decorative translucent crimson ring arc */}
@@ -335,7 +283,6 @@ export function KpiLedgerStrip({
             </div>
           </button>
           </InfoTooltip>
-          {renderInspector("cycle_minutes", "Полный цикл", true)}
         </div>
       </div>
 
@@ -346,16 +293,17 @@ export function KpiLedgerStrip({
           <InfoTooltip
             title="Активная работа"
             description="Время сотрудников и сервисов, которое учитывают в трудозатратах."
-            footer="Нажмите, чтобы открыть формулу."
+            footer="Нажмите, чтобы увидеть расчёт."
             align="left"
             widthClass="w-72"
             className="h-full w-full"
-            disabled={openTrace === "active_minutes"}
+            disabled={selectedMetric === "active_minutes"}
           >
             <button
               type="button"
-              aria-expanded={openTrace === "active_minutes"}
-              onClick={() => setOpenTrace(openTrace === "active_minutes" ? null : "active_minutes")}
+              aria-haspopup="dialog"
+              aria-expanded={selectedMetric === "active_minutes"}
+              onClick={() => setSelectedMetric("active_minutes")}
               className="editorial-card editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between p-5 text-left"
             >
             <div className="flex w-full items-center justify-between">
@@ -384,7 +332,6 @@ export function KpiLedgerStrip({
             </div>
           </button>
           </InfoTooltip>
-          {renderInspector("active_minutes", "Активная работа")}
         </div>
 
         {/* Card 2: Waiting */}
@@ -392,16 +339,17 @@ export function KpiLedgerStrip({
           <InfoTooltip
             title="Ожидание"
             description="Очереди и простои увеличивают цикл. В стоимость труда входит только активная работа."
-            footer="Нажмите, чтобы открыть формулу."
+            footer="Нажмите, чтобы увидеть расчёт."
             align="center"
             widthClass="w-72"
             className="h-full w-full"
-            disabled={openTrace === "waiting_minutes"}
+            disabled={selectedMetric === "waiting_minutes"}
           >
             <button
               type="button"
-              aria-expanded={openTrace === "waiting_minutes"}
-              onClick={() => setOpenTrace(openTrace === "waiting_minutes" ? null : "waiting_minutes")}
+              aria-haspopup="dialog"
+              aria-expanded={selectedMetric === "waiting_minutes"}
+              onClick={() => setSelectedMetric("waiting_minutes")}
               className="editorial-card editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between p-5 text-left"
             >
             <div className="flex w-full items-center justify-between">
@@ -430,7 +378,6 @@ export function KpiLedgerStrip({
             </div>
           </button>
           </InfoTooltip>
-          {renderInspector("waiting_minutes", "Время ожидания")}
         </div>
 
         {/* Card 3: Conditional Gross Savings */}
@@ -438,20 +385,17 @@ export function KpiLedgerStrip({
           <InfoTooltip
             title="Условная валовая экономия (не ROI)"
             description="Снижение стоимости труда за месяц. Внедрение, лицензии, API и поддержка учитываются в TCO."
-            footer="Нажмите, чтобы открыть формулу."
+            footer="Нажмите, чтобы увидеть расчёт."
             align="right"
             widthClass="w-72"
             className="h-full w-full"
-            disabled={openTrace === "monthly_labor_cost_rub"}
+            disabled={selectedMetric === "monthly_labor_cost_rub"}
           >
             <button
               type="button"
-              aria-expanded={openTrace === "monthly_labor_cost_rub"}
-              onClick={() =>
-                setOpenTrace(
-                  openTrace === "monthly_labor_cost_rub" ? null : "monthly_labor_cost_rub"
-                )
-              }
+              aria-haspopup="dialog"
+              aria-expanded={selectedMetric === "monthly_labor_cost_rub"}
+              onClick={() => setSelectedMetric("monthly_labor_cost_rub")}
               className={`editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between rounded-[20px] border p-5 text-left ${
                 grossSaving > 1e-6
                   ? "border-[#BBF7D0] bg-[#ECFDF5] shadow-[0_2px_12px_rgba(10,158,88,0.06)]"
@@ -493,9 +437,15 @@ export function KpiLedgerStrip({
             </div>
           </button>
           </InfoTooltip>
-          {renderInspector("monthly_labor_cost_rub", "Стоимость труда", true)}
         </div>
       </div>
+      {selectedMetric && (
+        <KpiCalculationDialog
+          metric={selectedMetric}
+          evaluation={evaluation}
+          onClose={() => setSelectedMetric(null)}
+        />
+      )}
     </section>
   );
 }
