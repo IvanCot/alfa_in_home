@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F2F3F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F7F8FA;
+  --border-soft: #E6E8EC;
+  --border-strong: #D0D5DD;
+  --ink-primary: #0B0D12;
+  --ink-secondary: #5C606B;
+  --ink-muted: #898E9A;
+  --brand-red: #EF3124;
+  --brand-red-hover: #D9261A;
+  --brand-red-tint: #FEECEB;
+  --sem-green: #0A9E58;
+  --sem-green-tint: #E7F7EF;
+  --sem-amber: #D97706;
+  --sem-amber-tint: #FEF5E7;
+  --sem-indigo: #3B49DF;
+  --sem-indigo-tint: #EEF0FE;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums,
+.font-mono-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Fintech Cards & Smooth Transitions */
+.fintech-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E6E8EC;
+  box-shadow: 0 2px 12px rgba(11, 13, 18, 0.04);
+}
+
+.fintech-card-interactive {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fintech-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(11, 13, 18, 0.08);
+  border-color: #D0D5DD;
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: viewEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-pop {
+  animation: modalPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Accessible focus rings */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0B0D12;
+  outline-offset: 2px;
+}
+
+/* Light clean scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F2F3F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D0D5DD;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #98A2B3;
+}
+
+/* React Flow light architectural controls */
+.react-flow__node {
+  cursor: pointer;
+}
+
+.react-flow__controls {
+  box-shadow: 0 4px 14px rgba(11, 13, 18, 0.08) !important;
+  border: 1px solid #E6E8EC !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #FFFFFF !important;
+}
+
+.react-flow__controls-button {
+  background: #FFFFFF !important;
+  border-color: #E6E8EC !important;
+  color: #5C606B !important;
+  fill: #5C606B !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #F7F8FA !important;
+  color: #0B0D12 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0B0D12 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
