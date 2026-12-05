@@ -10,8 +10,6 @@
 - **Скринкаст (1–2 мин):** `TODO: добавить ссылку`
 - **Защищают (до 2 чел.):** `TODO: указать ФИО`
 
-> **Дисклеймер:** Все исходные и демонстрационные данные (`P001`, `P002`, `P003`, [test_acquiring_as_is.json](data/examples/test_acquiring_as_is.json)) являются учебными и синтетическими; они не содержат персональных или банковских данных, не подключаются к системам банка и не являются продуктом банка. Расчётная экономия отражает **условную валовую экономию трудозатрат**, а не подтверждённый чистый ROI.
-
 ---
 
 ## Как запустить
@@ -162,6 +160,6 @@ flowchart LR
 ## Результаты автотестов (`pytest`)
 
 Команда `python -m pytest -v backend/tests` — **38 passed, 0 failed**:
-- [test_public_p01_p16.py](backend/tests/test_public_p01_p16.py) (**21 тест**): все 16 приёмочных сценариев **P01–P16** со сверкой по `expected_public_metrics.json`, граничные случаи (нулевые времена, деградация, нелинейные графы) и интеграционные проверки FastAPI.
-- [test_analyzer_and_llm.py](backend/tests/test_analyzer_and_llm.py) (**11 тестов**): анализ `P001`–`P003`, неизвестные процессы, адверсариальные тесты LLM guardrails (защита `manual_only`, `human_control`, `P003`, fallback при сбое сети), CSV/текстовый импорт и чат.
-- [test_stress_and_unseen.py](backend/tests/test_stress_and_unseen.py) (**6 тестов**): 1- и 30-шаговые процессы, нулевой пайплайн, высоконагруженный процесс (`100 000` опер./мес), roundtrip-воспроизводимость и граничные ошибки CSV/текста.
+- [test_public_p01_p16.py](backend/tests/test_public_p01_p16.py) (**21 тест**): все 16 публичных приёмочных тестов **P01–P16** из `TESTS_PUBLIC.md` (на процессах `P001`–`P003` со сверкой по `expected_public_metrics.json`), граничные случаи и интеграционные проверки FastAPI.
+- [test_analyzer_and_llm.py](backend/tests/test_analyzer_and_llm.py) (**11 тестов**): анализ `P001`–`P003`, неизвестные процессы, мок-тесты LLM guardrails (`manual_only`, `human_control`, `P003`, fallback), CSV/текстовый импорт и чат.
+- [test_stress_and_unseen.py](backend/tests/test_stress_and_unseen.py) (**6 тестов**): 1- и 30-шаговые процессы, нулевой пайплайн, высокая нагрузка (`100 000` опер./мес) и roundtrip-воспроизводимость.
