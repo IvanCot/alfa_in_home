@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { ChevronDown, ChevronUp, Info } from "lucide-react";
 import type { AnalysisResult, EvaluationResult } from "../types";
-import { fmtHours, fmtMin, fmtPct, fmtRub } from "../utils/format";
+import { fmtHours, fmtMin, fmtPct, fmtRub, fmtScenarioLabel } from "../utils/format";
 import { InfoTooltip } from "./InfoTooltip";
 
 interface ComparisonTabProps {
@@ -50,7 +50,7 @@ export function ComparisonTab({
   }> = [
     {
       key: "as_is",
-      label: "Исходный As-Is",
+      label: "As-Is",
       isCurrent: activePresetKey === "as_is",
       activeMin: evaluation.as_is_kpis.active_minutes,
       waitMin: evaluation.as_is_kpis.waiting_minutes,
@@ -68,7 +68,7 @@ export function ComparisonTab({
       const ev = preset.evaluation;
       columns.push({
         key: preset.key,
-        label: preset.label,
+        label: fmtScenarioLabel(preset),
         isCurrent: activePresetKey === preset.key,
         activeMin: ev.to_be_kpis.active_minutes,
         waitMin: ev.to_be_kpis.waiting_minutes,
@@ -87,8 +87,8 @@ export function ComparisonTab({
       key: activePresetKey,
       label:
         activePresetKey === "sample_default"
-          ? "Демо To-Be (P001)"
-          : "Пользовательский To-Be",
+          ? "Демо To-Be"
+          : "Свой To-Be",
       isCurrent: true,
       activeMin: evaluation.to_be_kpis.active_minutes,
       waitMin: evaluation.to_be_kpis.waiting_minutes,
@@ -100,19 +100,8 @@ export function ComparisonTab({
     });
   }
 
-  const shortChartName = (key: string, label: string): string => {
-    if (key === "as_is") return "As-Is";
-    if (key === "non_ai_only") return "Non-AI";
-    if (key === "recommended") return "Гибрид";
-    if (key === "with_org_queues") return "Гибрид + орг.";
-    if (key === "sample_default") return "Демо To-Be";
-    if (key === "no_changes") return "Без изменений";
-    if (key === "custom") return "Свой To-Be";
-    return label.length > 16 ? `${label.slice(0, 15)}…` : label;
-  };
-
   const scenarioChartData = columns.map((c) => ({
-    name: shortChartName(c.key, c.label),
+    name: c.label,
     "Активная работа (мин)": Number(c.activeMin.toFixed(2)),
     "Ожидание (мин)": Number(c.waitMin.toFixed(2)),
   }));
@@ -146,11 +135,11 @@ export function ComparisonTab({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-[#0B0D12]">
-                Сравнение вариантов оптимизации
+                Сравнение сценариев
               </h3>
               <InfoTooltip
-                title="О методике сравнения сценариев"
-                description="Все варианты (As-Is, Non-AI, Гибрид, Гибрид + орг. очереди) пересчитываются в едином контексте объёма и ставки. Условная экономия отражает только труд и не равна чистому ROI."
+                title="Условия сравнения"
+                description="Объём и ставка общие для всех сценариев. Условная экономия учитывает только труд."
                 align="left"
                 widthClass="w-72"
               >
@@ -200,7 +189,7 @@ export function ComparisonTab({
           </thead>
           <tbody className="divide-y divide-[#E6E8EC] tabular-nums">
             <tr className="hover:bg-[#F7F8FA]/80">
-              <td className="px-5 py-3 font-medium text-[#5C606B]">Активное время (мин)</td>
+              <td className="px-5 py-3 font-medium text-[#5C606B]">Работа (мин)</td>
               {columns.map((c) => (
                 <td key={c.key} className="px-4 py-3 font-semibold text-[#0B0D12]">
                   {fmtMin(c.activeMin)}
@@ -208,7 +197,7 @@ export function ComparisonTab({
               ))}
             </tr>
             <tr className="hover:bg-[#F7F8FA]/80">
-              <td className="px-5 py-3 font-medium text-[#5C606B]">Время ожидания (мин)</td>
+              <td className="px-5 py-3 font-medium text-[#5C606B]">Ожидание (мин)</td>
               {columns.map((c) => (
                 <td key={c.key} className="px-4 py-3 text-[#5C606B]">
                   {fmtMin(c.waitMin)}
@@ -265,17 +254,14 @@ export function ComparisonTab({
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="fintech-card p-5">
-          <h4 className="mb-1 text-sm font-bold text-[#0B0D12]">
-            Структура цикла по сценариям (мин / экземпляр)
+          <h4 className="mb-3 text-sm font-bold text-[#0B0D12]">
+            Структура цикла (мин на операцию)
           </h4>
-          <p className="mb-3 text-xs text-[#5C606B]">
-            Разделяет сокращение активной работы и гипотезу по очередям.
-          </p>
-          <div className="h-[280px] w-full">
+          <div className="h-[280px] w-full overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={scenarioChartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E6E8EC" />
-                <XAxis dataKey="name" interval={0} tick={{ fontSize: 11, fill: "#5C606B" }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5C606B" }} />
                 <YAxis tick={{ fontSize: 11, fill: "#5C606B" }} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(11,13,18,0.04)" }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -287,13 +273,10 @@ export function ComparisonTab({
         </div>
 
         <div className="fintech-card p-5">
-          <h4 className="mb-1 text-sm font-bold text-[#0B0D12]">
-            Условные затраты по этапам: As-Is vs активный To-Be (₽/мес)
+          <h4 className="mb-3 text-sm font-bold text-[#0B0D12]">
+            Стоимость труда по этапам (₽/мес)
           </h4>
-          <p className="mb-3 text-xs text-[#5C606B]">
-            Вклад каждого шага в месячную стоимость активных трудозатрат.
-          </p>
-          <div className="h-[280px] w-full">
+          <div className="h-[280px] w-full overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={stepCostChartData}
@@ -325,8 +308,8 @@ export function ComparisonTab({
       {/* Separate Optional TCO / Payback Module */}
       <div className="fintech-card">
         <InfoTooltip
-          title="Опциональный калькулятор TCO и ROI"
-          description="Позволяет оценить чистый эффект с учётом CAPEX внедрения и ежемесячного OPEX/API. Работает отдельно от обязательных формул процесса."
+          title="TCO и окупаемость"
+          description="Оценка эффекта с учётом затрат на внедрение и сопровождение."
           align="left"
           widthClass="w-72"
           className="w-full"
@@ -334,22 +317,11 @@ export function ComparisonTab({
         >
           <button
             type="button"
+            aria-expanded={showTco}
             onClick={() => setShowTco((v) => !v)}
             className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left"
           >
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[#0B0D12]">
-                Опциональная модель TCO и окупаемости
-              </span>
-              <span className="rounded-full bg-[#FEF5E7] px-2.5 py-0.5 text-[10px] font-bold text-[#D97706]">
-                Вне обязательных формул
-              </span>
-            </div>
-            <div className="mt-0.5 text-xs text-[#5C606B]">
-              Отдельная бизнес-гипотеза с учётом затрат на внедрение и сопровождение.
-            </div>
-          </div>
+          <span className="text-sm font-bold text-[#0B0D12]">TCO и окупаемость</span>
           {showTco ? (
             <ChevronUp className="h-4 w-4 text-[#5C606B]" />
           ) : (
@@ -363,7 +335,7 @@ export function ComparisonTab({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B0D12]">
-                  Внедрение / CAPEX (₽)
+                  Внедрение (₽)
                 </label>
                 <input
                   type="number"
@@ -376,7 +348,7 @@ export function ComparisonTab({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#0B0D12]">
-                  Поддержка / API / OPEX (₽/мес)
+                  Поддержка и API (₽/мес)
                 </label>
                 <input
                   type="number"
@@ -407,8 +379,8 @@ export function ComparisonTab({
             <div className="mt-3 flex items-start gap-1.5 text-[11px] text-[#5C606B]">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D97706]" />
               <span>
-                Расчёт TCO отделён от обязательной методики и строится от условной валовой экономии (
-                {fmtRub(grossSaving)} ₽/мес) минус введённые вами гипотезы CAPEX/OPEX.
+                Основа оценки — условная экономия труда (
+                {fmtRub(grossSaving)} ₽/мес). Затраты на внедрение и поддержку задаются отдельно.
               </span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface TooltipLegendItem {
   dotColor?: string;
@@ -37,6 +37,29 @@ export function InfoTooltip({
   children,
 }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const tooltip = tooltipRef.current;
+    if (!anchor || !tooltip) return;
+
+    const fitViewport = () => {
+      const { left, right, width } = anchor.getBoundingClientRect();
+      const tooltipWidth = tooltip.offsetWidth;
+      const gutter = 12;
+      const maxLeft = document.documentElement.clientWidth - gutter - tooltipWidth;
+      const preferredLeft =
+        align === "left" ? left : align === "right" ? right - tooltipWidth : left + (width - tooltipWidth) / 2;
+      const panelLeft = Math.max(gutter, Math.min(preferredLeft, maxLeft));
+      tooltip.style.left = `${panelLeft - left}px`;
+    };
+
+    fitViewport();
+    window.addEventListener("resize", fitViewport);
+    return () => window.removeEventListener("resize", fitViewport);
+  }, [align, open, disabled]);
 
   const badgeClasses =
     badgeTone === "green"
@@ -47,22 +70,20 @@ export function InfoTooltip({
       ? "bg-[#F59E0B]/20 text-[#FCD34D]"
       : "bg-white/10 text-[#9CA3AF]";
 
-  const alignClasses =
-    align === "left"
-      ? "left-0"
-      : align === "right"
-      ? "right-0"
-      : "left-1/2 -translate-x-1/2";
-
   const sideClasses = side === "top" ? "bottom-full pb-2" : "top-full pt-2";
 
   return (
     <div
+      ref={anchorRef}
       className={`relative ${className}`}
       onMouseEnter={() => {
         if (!disabled) setOpen(true);
       }}
       onMouseLeave={() => setOpen(false)}
+      onClick={() => setOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
       onFocus={() => {
         if (!disabled) setOpen(true);
       }}
@@ -76,8 +97,9 @@ export function InfoTooltip({
 
       {open && !disabled && (
         <div
+          ref={tooltipRef}
           role="tooltip"
-          className={`pointer-events-none absolute z-50 ${sideClasses} ${alignClasses} ${widthClass}`}
+          className={`pointer-events-none absolute left-0 z-50 max-w-[calc(100vw_-_1.5rem)] transition-none ${sideClasses} ${widthClass}`}
         >
           <div className="modal-pop rounded-xl border border-white/12 bg-[#181A20]/98 p-3.5 text-left text-white shadow-[0_16px_40px_rgba(0,0,0,0.48)]">
             {(title || badge) && (

@@ -1,3 +1,15 @@
+import type { ScenarioPreset } from "../types";
+
+const SCENARIO_LABELS: Record<string, string> = {
+  non_ai_only: "Без ИИ",
+  recommended: "Гибрид",
+  with_org_queues: "Гибрид + очереди",
+};
+
+export function fmtScenarioLabel(preset: ScenarioPreset): string {
+  return SCENARIO_LABELS[preset.key] ?? preset.label;
+}
+
 export function fmtMin(val: number): string {
   const rounded = Math.round(val * 100) / 100;
   return Number.isInteger(rounded)

@@ -117,7 +117,7 @@ export function StepInspectorDrawer({
       <aside className="editorial-card p-6">
         <div className="text-base font-bold text-[#111214]">Разбор этапа</div>
         <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
-          Нажмите на любую карточку этапа слева, чтобы увидеть исходные показатели As-Is, рекомендацию технологии, ограничения и настроить параметры To-Be.
+          Выберите этап на графе, чтобы увидеть его показатели и настроить To-Be.
         </p>
       </aside>
     );
@@ -157,7 +157,7 @@ export function StepInspectorDrawer({
           {
             code: "CLIENT_INVALID_NUMBER",
             path: "processing_min",
-            message: "Укажите неотрицательное число для активного времени.",
+            message: "Активное время должно быть не меньше 0 мин.",
             severity: "error",
           },
         ]);
@@ -189,7 +189,7 @@ export function StepInspectorDrawer({
           {
             code: "CLIENT_INVALID_NUMBER",
             path: "waiting_min",
-            message: "Укажите неотрицательное число для времени ожидания.",
+            message: "Ожидание должно быть не меньше 0 мин.",
             severity: "error",
           },
         ]);
@@ -233,7 +233,7 @@ export function StepInspectorDrawer({
   const displayRationale =
     step.rationale ||
     recommendation?.rationale ||
-    "Оценка этапа доступна в разделе «Анализ и технологии».";
+    "Подробнее на вкладке «Анализ».";
 
   return (
     <aside className="editorial-card flex flex-col gap-4 p-6">
@@ -256,10 +256,10 @@ export function StepInspectorDrawer({
             title={`Политика: ${POLICY_LABELS[step.automation_policy]}`}
             description={
               isManualOnly
-                ? "Этап защищён от замены/ускорения автоматизацией: сокращать можно только время ожидания."
+                ? "Можно сократить только ожидание."
                 : isHumanReview
-                ? "При автоматизации обязательно указывать контроль человека (human_control) и проверять результат."
-                : "Этап открыт для автоматизации и снижения активного времени с указанием допущения."
+                ? "Укажите, кто и как проверит результат автоматизации."
+                : "Сокращение активного времени требует допущения."
             }
             align="left"
             widthClass="w-64"
@@ -338,7 +338,7 @@ export function StepInspectorDrawer({
             ) : (
               <ChevronDown className="h-3.5 w-3.5" />
             )}
-            <span>Настроить гипотезу To-Be</span>
+            <span>Настроить To-Be</span>
           </button>
           {currentOverride && (
             <button
@@ -376,7 +376,7 @@ export function StepInspectorDrawer({
                 <div className="mt-1.5 flex items-start gap-1.5 text-[11px] text-[#B45309]">
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>
-                    manual_only: сокращать активное время автоматизацией нельзя.
+                    Можно сократить только ожидание.
                   </span>
                 </div>
               )}
@@ -387,7 +387,7 @@ export function StepInspectorDrawer({
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <InfoTooltip
                   title="Режим расчёта активной работы"
-                  description="«Без изм.» оставляет As-Is; «Мин» задаёт точное целевое время; «Коэфф.» умножает исходное время на долю (идемпотентно к As-Is)."
+                  description="«Мин» задаёт время напрямую. «Коэфф.» умножает время As-Is."
                   align="left"
                   widthClass="w-64"
                 >
@@ -440,7 +440,7 @@ export function StepInspectorDrawer({
                     type="text"
                     value={procAssumption}
                     onChange={(e) => setProcAssumption(e.target.value)}
-                    placeholder="Обязательное допущение (почему меняется работа)..."
+                    placeholder="За счёт чего меняется время работы?"
                     className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
                   />
                 </div>
@@ -451,8 +451,8 @@ export function StepInspectorDrawer({
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F8] p-2.5">
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <InfoTooltip
-                  title="Независимая гипотеза ожидания"
-                  description="Время очереди задаётся отдельно от активной работы и требует самостоятельного организационного допущения."
+                  title="Время ожидания"
+                  description="Для изменения ожидания нужно отдельное допущение."
                   align="left"
                   widthClass="w-64"
                 >
@@ -504,7 +504,7 @@ export function StepInspectorDrawer({
                     type="text"
                     value={waitAssumption}
                     onChange={(e) => setWaitAssumption(e.target.value)}
-                    placeholder="Отдельная гипотеза сокращения очереди..."
+                    placeholder="За счёт чего меняется ожидание?"
                     className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
                   />
                 </div>
@@ -515,12 +515,12 @@ export function StepInspectorDrawer({
               <div>
                 <InfoTooltip
                   title="Обязательный контроль человека"
-                  description="Для шагов с политикой human_review сценарий обязан описывать точку проверки результата сотрудником перед переходом далее."
+                  description="Опишите, как сотрудник проверит результат перед следующим этапом."
                   align="left"
                   widthClass="w-64"
                 >
                   <label className="mb-1 inline-block cursor-help border-b border-dashed border-[#3B49DF]/50 text-xs font-semibold text-[#3B49DF]">
-                    Контроль человека (human_control)
+                    Контроль сотрудника
                   </label>
                 </InfoTooltip>
                 <input

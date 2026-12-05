@@ -16,7 +16,7 @@ import type {
   StepEvaluation,
   StepRecommendation,
 } from "../types";
-import { fmtMin, fmtSignedMin } from "../utils/format";
+import { fmtMin, fmtScenarioLabel, fmtSignedMin } from "../utils/format";
 import { InfoTooltip } from "./InfoTooltip";
 
 export type GraphViewMode = "as_is" | "to_be" | "diff";
@@ -44,21 +44,21 @@ const SIGNAL_SHORT_LABELS: Record<string, string> = {
   HIGH_ERROR_RATE: "Ошибки ≥5%",
   MODERATE_ERROR_RATE: "Риск ошибок",
   HIGH_MONTHLY_COST: "Высокая стоимость",
-  REPETITIVE_MANUAL_WORK: "Рутина (allow)",
+  REPETITIVE_MANUAL_WORK: "Рутина",
 };
 
 const VIEW_MODE_TOOLTIPS: Record<GraphViewMode, { title: string; desc: string }> = {
   as_is: {
     title: "Режим просмотра As-Is",
-    desc: "Показывает исходное время активной работы и ожидания каждого этапа до любых изменений.",
+    desc: "Время работы и ожидания до изменений.",
   },
   to_be: {
     title: "Режим просмотра To-Be",
-    desc: "Показывает целевое время этапов после применения выбранного сценария оптимизации.",
+    desc: "Время этапов по выбранному сценарию.",
   },
   diff: {
     title: "Сравнение As-Is и To-Be",
-    desc: "Отображает два столбика рядом на каждом узле графа, чтобы видеть сокращение работы и ожидания по шагам.",
+    desc: "Работа и ожидание до и после изменений на каждом этапе.",
   },
 };
 
@@ -485,7 +485,7 @@ export function ProcessGraphCanvas({
             {step.automation_policy === "manual_only" ? (
               <InfoTooltip
                 title="Только вручную (manual_only)"
-                description="Политика запрещает замену или сокращение активного времени автоматизацией. Можно снижать только очереди ожидания."
+                description="Можно сократить только ожидание."
                 align="right"
                 widthClass="w-60"
                 disabled={layoutMode === "stream"}
@@ -500,7 +500,7 @@ export function ProcessGraphCanvas({
             ) : step.automation_policy === "human_review" ? (
               <InfoTooltip
                 title="Контроль человека (human_review)"
-                description="Допускается вспомогательная автоматизация, но с обязательной верификацией результата сотрудником."
+                description="При автоматизации результат проверяет сотрудник."
                 align="right"
                 widthClass="w-60"
                 disabled={layoutMode === "stream"}
@@ -728,7 +728,7 @@ export function ProcessGraphCanvas({
           <div className="flex items-center rounded-xl bg-[#1F2126] p-1 text-xs">
             <InfoTooltip
               title="Раскладка «Змейка»"
-              description="Двухколоночный граф переходов слева-направо и справа-налево с вертикальными поворотами — весь процесс виден сразу без прокрутки."
+              description="Компактная раскладка с переносом этапов на новые строки."
               align="center"
               widthClass="w-64"
             >
@@ -748,7 +748,7 @@ export function ProcessGraphCanvas({
 
             <InfoTooltip
               title="Раскладка «Поток →»"
-              description="Классический горизонтальный конвейер узлов слева направо с прокруткой для длинных цепочек."
+              description="Этапы в один ряд с горизонтальной прокруткой."
               align="right"
               widthClass="w-64"
             >
@@ -769,10 +769,10 @@ export function ProcessGraphCanvas({
 
           {/* Restrained Signals Toggle with Hover Legend Tooltip */}
           <InfoTooltip
-            title="Диагностика «Сигналы»"
+            title="Сигналы"
             badge={heatmapOn ? "Вкл" : "Выкл"}
             badgeTone={heatmapOn ? "green" : "neutral"}
-            description="Согласованная с разделом «Анализ и технологии» подсветка этапов As-Is: отделяет шаги к автоматизации от защищённых ручных этапов и нормы."
+            description="Подсветка этапов по результатам анализа As-Is."
             align="right"
             widthClass="w-[320px] sm:w-[356px]"
             items={[
@@ -781,23 +781,23 @@ export function ProcessGraphCanvas({
                 label: "К автоматизации",
                 value: `${actionableStepCount} эт.`,
                 detail:
-                  "Есть проблемные сигналы и рекомендовано внедрение технологии (соответствует счётчику на вкладке «Анализ и технологии»).",
+                  "Анализ рекомендует технологию.",
               },
               {
                 dotColor: "#F59E0B",
                 label: "Ручные / только очереди",
                 value: `${constrainedStepCount} эт.`,
                 detail:
-                  "Есть сигналы (например, очереди ожидания), но автоматизация не применяется (manual_only и др.); возможны орг. меры по очередям.",
+                  "Автоматизация не применяется. Возможны меры по сокращению очередей.",
               },
               {
                 dotColor: "#10B981",
                 label: "Норма",
                 value: `${cleanStepCount} эт.`,
-                detail: "Проблем не выявлено, изменения не требуются.",
+                detail: "Проблем не выявлено.",
               },
             ]}
-            footer="Кликните кнопку, чтобы включить или выключить подсветку на графе. Нажатие на узел откроет разбор справа."
+            footer="Выберите этап, чтобы открыть его разбор."
           >
             <button
               type="button"
@@ -842,7 +842,7 @@ export function ProcessGraphCanvas({
 
         <InfoTooltip
           title="Исходный процесс As-Is"
-          description="Сбрасывает все гипотезы автоматизации и показывает текущее состояние процесса без изменений."
+          description="Сбрасывает изменения To-Be."
           align="left"
           widthClass="w-64"
         >
@@ -855,14 +855,14 @@ export function ProcessGraphCanvas({
                 : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
             }`}
           >
-            Исходный As-Is
+            As-Is
           </button>
         </InfoTooltip>
 
         {hasDefaultSampleScenario && (
           <InfoTooltip
             title="Эталонный сценарий P001"
-            description="Контрольный пример To-Be, встроенный в набор данных P001 для быстрой сверки экономии."
+            description="Контрольный To-Be из набора P001."
             align="left"
             widthClass="w-64"
           >
@@ -875,7 +875,7 @@ export function ProcessGraphCanvas({
                   : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
               }`}
             >
-              Демо To-Be (P001)
+              Демо To-Be
             </button>
           </InfoTooltip>
         )}
@@ -887,7 +887,6 @@ export function ProcessGraphCanvas({
             description={preset.description}
             align="left"
             widthClass="w-72"
-            footer="Нажмите, чтобы применить этот пресет ко всем узлам графа."
           >
             <button
               type="button"
@@ -898,7 +897,7 @@ export function ProcessGraphCanvas({
                   : "bg-white/[0.06] text-[#D1D5DB] hover:bg-white/[0.12]"
               }`}
             >
-              {preset.label}
+              {fmtScenarioLabel(preset)}
             </button>
           </InfoTooltip>
         ))}
@@ -912,14 +911,6 @@ export function ProcessGraphCanvas({
 
       {/* Recessed Node-Edge Dot-Grid Graph Stage */}
       <div className="graph-dot-grid mt-4 rounded-2xl border border-white/[0.07] p-4 sm:p-5">
-        {/* Topology Meta Strip */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8E939E]">
-          <div className="flex items-center gap-2 font-medium">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-            <span>Топология: линейный поток ({totalSteps} этапов)</span>
-          </div>
-          <span>Нажмите на узел графа для разбора справа</span>
-        </div>
 
         {layoutMode === "stream" ? (
           /* Horizontal Scrollable Stream Pipeline */

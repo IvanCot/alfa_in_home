@@ -1,0 +1,118 @@
+{
+  "process_id": "TEST_ACQUIRING_01",
+  "name": "Подключение торгового эквайринга",
+  "description": "Синтетический процесс подключения торговой точки. Очереди возникают на проверке документов, оценке рисков и согласовании условий.",
+  "monthly_volume": 480,
+  "hourly_cost_rub": 1500,
+  "steps": [
+    {
+      "step_id": "s1",
+      "name": "Регистрация заявки",
+      "role": "Оператор",
+      "action_type": "data_entry",
+      "processing_min": 6,
+      "waiting_min": 4,
+      "error_rate": 0.02,
+      "automation_policy": "allow",
+      "next_steps": [
+        "s2"
+      ],
+      "description": "Перенос сведений из анкеты в карточку торговой точки."
+    },
+    {
+      "step_id": "s2",
+      "name": "Проверка комплекта документов",
+      "role": "Специалист по документам",
+      "action_type": "document_analysis",
+      "processing_min": 19.5,
+      "waiting_min": 42,
+      "error_rate": 0.07,
+      "automation_policy": "human_review",
+      "next_steps": [
+        "s3"
+      ],
+      "description": "Извлечение реквизитов и сверка с представленными документами. Результат подтверждает специалист."
+    },
+    {
+      "step_id": "s3",
+      "name": "Сверка реквизитов и анкеты",
+      "role": "Операционный специалист",
+      "action_type": "rule_check",
+      "processing_min": 9,
+      "waiting_min": 12,
+      "error_rate": 0.05,
+      "automation_policy": "allow",
+      "next_steps": [
+        "s4"
+      ],
+      "description": "Проверка обязательных полей, форматов и совпадения реквизитов по правилам."
+    },
+    {
+      "step_id": "s4",
+      "name": "Оценка рисков торговой точки",
+      "role": "Риск-аналитик",
+      "action_type": "expert_judgment",
+      "processing_min": 14,
+      "waiting_min": 76,
+      "automation_policy": "manual_only",
+      "next_steps": [
+        "s5"
+      ],
+      "description": "Эксперт оценивает особенности торговой точки и фиксирует решение."
+    },
+    {
+      "step_id": "s5",
+      "name": "Согласование условий подключения",
+      "role": "Руководитель",
+      "action_type": "approval",
+      "processing_min": 10,
+      "waiting_min": 95,
+      "error_rate": 0.01,
+      "automation_policy": "manual_only",
+      "next_steps": [
+        "s6"
+      ],
+      "description": "Руководитель утверждает тариф и параметры обслуживания."
+    },
+    {
+      "step_id": "s6",
+      "name": "Подготовка договора",
+      "role": "Менеджер",
+      "action_type": "data_entry",
+      "processing_min": 3.5,
+      "waiting_min": 10,
+      "error_rate": 0.03,
+      "automation_policy": "allow",
+      "next_steps": [
+        "s7"
+      ],
+      "description": "Заполнение полей шаблона договора утверждёнными реквизитами и тарифом."
+    },
+    {
+      "step_id": "s7",
+      "name": "Настройка профиля торговой точки",
+      "role": "Специалист по подключению",
+      "action_type": "data_entry",
+      "processing_min": 12,
+      "waiting_min": 25,
+      "error_rate": 0.04,
+      "automation_policy": "allow",
+      "next_steps": [
+        "s8"
+      ],
+      "description": "Создание профиля и перенос утверждённых параметров в систему эквайринга."
+    },
+    {
+      "step_id": "s8",
+      "name": "Уведомление о подключении",
+      "role": "Сервис",
+      "action_type": "notification",
+      "processing_min": 1,
+      "waiting_min": 0,
+      "error_rate": 0.002,
+      "automation_policy": "allow",
+      "next_steps": [],
+      "description": "Автоматическая отправка уведомления с инструкцией для торговой точки."
+    }
+  ]
+}

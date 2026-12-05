@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   CheckCircle2,
   Cpu,
@@ -16,20 +16,20 @@ export type MainTab = "graph" | "analysis" | "comparison" | "lab";
 
 const NAV_TOOLTIPS: Record<MainTab, { title: string; desc: string }> = {
   graph: {
-    title: "Граф процесса и узлы",
-    desc: "Интерактивная схема этапов As-Is и To-Be с переключением сценариев, сигналами узких мест и редактором шага.",
+    title: "Граф процесса",
+    desc: "Этапы As-Is и To-Be, узкие места и настройки сценария.",
   },
   analysis: {
-    title: "Анализ и выбор технологий",
-    desc: "Объяснимый разбор проблемных этапов: факты, пороги, рекомендуемая технология и отклонённые альтернативы.",
+    title: "Анализ этапов",
+    desc: "Почему выбрана технология и какие альтернативы отклонены.",
   },
   comparison: {
-    title: "Сравнение вариантов и TCO",
-    desc: "Сводная матрица сценариев As-Is / Non-AI / Гибрид, графики структуры цикла и опциональный калькулятор TCO/ROI.",
+    title: "Сравнение сценариев",
+    desc: "KPI сценариев, структура цикла, TCO и окупаемость.",
   },
   lab: {
-    title: "Лаборатория и диалог с процессом",
-    desc: "Песочница перестройки графа (слияние/удаление/перестановка шагов) и Q&A чат по цифрам текущего процесса.",
+    title: "Лаборатория",
+    desc: "Перестройка графа и чат по данным процесса.",
   },
 };
 
@@ -70,6 +70,8 @@ export function TopBar({
 }: TopBarProps) {
   const [showLlmPopover, setShowLlmPopover] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const modeButton = useRef<HTMLButtonElement>(null);
+  const exportButton = useRef<HTMLButtonElement>(null);
 
   const isHybridActive = analysisMode?.mode === "hybrid_llm";
   const llmAvailable = Boolean(health?.llm_configured || customApiKey.trim());
@@ -79,22 +81,35 @@ export function TopBar({
   const isNoChanges = analysis?.overall_verdict === "no_changes_needed";
 
   const navItems: Array<{ id: MainTab; label: string; badge?: string }> = [
-    { id: "graph", label: "Граф процесса" },
+    { id: "graph", label: "Граф" },
     {
       id: "analysis",
-      label: "Анализ и технологии",
+      label: "Анализ",
       badge: analysis ? (isNoChanges ? "Оптимально" : String(actionableCount)) : undefined,
     },
-    { id: "comparison", label: "Сравнение и TCO" },
-    { id: "lab", label: "Лаборатория и чат" },
+    { id: "comparison", label: "Сравнение" },
+    { id: "lab", label: "Лаборатория" },
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#111214] text-white">
-      <div className="mx-auto flex h-[60px] max-w-[1320px] items-center justify-between gap-2 px-4 sm:px-6 lg:gap-3">
+    <header
+      className="no-print sticky top-0 z-40 bg-[#111214] text-white"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        if (showLlmPopover) {
+          setShowLlmPopover(false);
+          modeButton.current?.focus();
+        }
+        if (showExportMenu) {
+          setShowExportMenu(false);
+          exportButton.current?.focus();
+        }
+      }}
+    >
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 sm:px-6 lg:flex lg:justify-between lg:gap-3">
         {/* Left: Crimson Emblem + Product Name */}
-        <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EF3124] text-white shadow-[0_2px_10px_rgba(239,49,36,0.35)]">
+        <div className="flex h-[60px] min-w-0 items-center gap-2.5 lg:shrink-0">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EF3124] text-white shadow-[0_2px_10px_rgba(239,49,36,0.35)]">
             <svg
               width="17"
               height="17"
@@ -107,14 +122,14 @@ export function TopBar({
               <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
             </svg>
           </div>
-          <span className="whitespace-nowrap text-[15px] font-bold tracking-tight text-white">
+          <span className="truncate text-[13px] font-bold tracking-tight text-white min-[360px]:text-[15px]">
             AI Process Architect
           </span>
         </div>
 
         {/* Center: Clean Editorial Nav Links */}
         <nav
-          className="hidden items-center gap-0.5 md:flex lg:gap-1"
+          className="order-last col-span-2 -mx-3 flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-white/10 px-3 py-1.5 sm:-mx-6 sm:px-6 lg:order-none lg:mx-0 lg:flex-nowrap lg:justify-start lg:border-0 lg:p-0"
           aria-label="Основная навигация"
         >
           {navItems.map((item) => {
@@ -122,8 +137,8 @@ export function TopBar({
             const tooltipDesc =
               item.id === "analysis" && analysis
                 ? isNoChanges
-                  ? "Процесс уже оптимизирован — автоматизация этапов не требуется."
-                  : `Рекомендована автоматизация для ${actionableCount} из ${analysis.step_recommendations.length} этапов: факты, пороги и отклонённые альтернативы.`
+                  ? "Автоматизация не требуется."
+                  : `Рекомендована автоматизация для ${actionableCount} из ${analysis.step_recommendations.length} этапов.`
                 : NAV_TOOLTIPS[item.id].desc;
             return (
               <InfoTooltip
@@ -131,19 +146,20 @@ export function TopBar({
                 title={NAV_TOOLTIPS[item.id].title}
                 description={tooltipDesc}
                 align="center"
-                widthClass="w-64"
+                widthClass="hidden lg:block lg:w-64"
               >
                 <button
                   type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => onChangeTab(item.id)}
-                  className={`relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors lg:px-3 lg:text-[13px] ${
-                    active ? "text-white" : "text-[#9CA3AF] hover:text-white"
+                  className={`relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium transition-colors lg:px-3 lg:text-[13px] ${
+                    active ? "bg-white/15 text-white lg:bg-transparent" : "text-[#9CA3AF] hover:text-white"
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.badge && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums lg:inline ${
                         isNoChanges
                           ? "bg-[#10B981]/20 text-[#34D399]"
                           : "bg-[#EF3124]/25 text-[#FF8A80]"
@@ -153,7 +169,7 @@ export function TopBar({
                     </span>
                   )}
                   {active && (
-                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-[#EF3124]" />
+                    <span className="absolute bottom-0 left-2.5 right-2.5 hidden h-[2px] rounded-full bg-[#EF3124] lg:block" />
                   )}
                 </button>
               </InfoTooltip>
@@ -162,20 +178,23 @@ export function TopBar({
         </nav>
 
         {/* Right: Mode + Export + Primary Crimson Upload CTA */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+        <div className="flex shrink-0 items-center justify-self-end gap-1.5 lg:gap-2">
           {/* LLM Mode Toggle Popover */}
           <div className="relative">
             <InfoTooltip
-              title={isHybridActive ? "Режим: Гибрид LLM" : "Режим: Локальное ядро"}
-              badge={llmAvailable ? "Ключ готов" : "Офлайн"}
+              title={isHybridActive ? "Гибрид LLM" : "Локальный анализ"}
+              badge={llmAvailable ? "Ключ задан" : "Офлайн"}
               badgeTone={llmAvailable ? "green" : "neutral"}
-              description="Расчёты KPI и ограничения политики автоматизации всегда детерминированы. LLM дополнительно усиливает формулировки, риски и чат."
+              description="Выбор режима и настройки OpenRouter."
               align="right"
-              widthClass="w-72"
+              widthClass="hidden sm:block sm:w-72"
               disabled={showLlmPopover}
             >
               <button
+                ref={modeButton}
                 type="button"
+                aria-label="Режим анализа"
+                aria-expanded={showLlmPopover}
                 onClick={() => {
                   setShowLlmPopover((v) => !v);
                   setShowExportMenu(false);
@@ -183,7 +202,7 @@ export function TopBar({
                 className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/[0.14]"
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
+                  className={`hidden h-2 w-2 rounded-full min-[360px]:block ${
                     isHybridActive ? "bg-[#EF3124]" : "bg-[#10B981]"
                   }`}
                 />
@@ -195,9 +214,9 @@ export function TopBar({
             </InfoTooltip>
 
             {showLlmPopover && (
-              <div className="modal-pop absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-[#111214] shadow-2xl">
+              <div className="modal-pop fixed inset-x-3 top-14 z-50 mt-2 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-[#111214] shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-80">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-bold">Режим движка анализа</span>
+                  <span className="text-xs font-bold">Режим анализа</span>
                   <button
                     type="button"
                     onClick={() => setShowLlmPopover(false)}
@@ -217,20 +236,21 @@ export function TopBar({
                   <div className="text-xs">
                     <div className="flex items-center gap-1 font-semibold">
                       <Sparkles className="h-3.5 w-3.5 text-[#EF3124]" />
-                      <span>Гибрид с OpenRouter LLM</span>
+                      <span>Гибрид с OpenRouter</span>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#6B7280]">
-                      Расчёты и ограничения всегда детерминированы; LLM усиливает аргументы, риски и чат.
+                      KPI и ограничения проверяются локально. LLM дополняет анализ и отвечает в чате.
                     </div>
                   </div>
                 </label>
 
                 <div className="space-y-2 text-xs">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
+                    <label htmlFor="openrouter-model" className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
                       Модель OpenRouter
                     </label>
                     <input
+                      id="openrouter-model"
                       type="text"
                       value={customModel}
                       onChange={(e) => onChangeModel(e.target.value)}
@@ -239,10 +259,11 @@ export function TopBar({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
-                      Свой API-ключ (опционально)
+                    <label htmlFor="openrouter-key" className="mb-1 block text-[11px] font-semibold text-[#6B7280]">
+                      Свой API-ключ (необязательно)
                     </label>
                     <input
+                      id="openrouter-key"
                       type="password"
                       value={customApiKey}
                       onChange={(e) => onChangeApiKey(e.target.value)}
@@ -259,12 +280,12 @@ export function TopBar({
                     <span>
                       {llmAvailable
                         ? `Готово (${analysisMode?.llm_model || health?.default_model})`
-                        : "Ключ не задан — работает локальное ядро"}
+                        : "Без ключа доступен локальный анализ."}
                     </span>
                   </div>
                   {analysisMode?.fallback_reason && (
                     <div className="rounded-lg bg-[#FEF5E7] px-2.5 py-1.5 text-[11px] text-[#B45309]">
-                      Fallback: {analysisMode.fallback_reason}
+                      {analysisMode.fallback_reason}
                     </div>
                   )}
                 </div>
@@ -275,14 +296,17 @@ export function TopBar({
           {/* Export Dropdown */}
           <div className="relative">
             <InfoTooltip
-              title="Экспорт отчёта и JSON"
-              description="Скачивайте воспроизводимый сценарий to_be.json, исходный As-Is JSON или распечатайте отчёт в PDF."
+              title="Экспорт"
+              description="Сценарий и процесс в JSON, отчёт в PDF."
               align="right"
-              widthClass="w-64"
+              widthClass="hidden sm:block sm:w-64"
               disabled={showExportMenu}
             >
               <button
+                ref={exportButton}
                 type="button"
+                aria-label="Экспорт"
+                aria-expanded={showExportMenu}
                 onClick={() => {
                   setShowExportMenu((v) => !v);
                   setShowLlmPopover(false);
@@ -305,7 +329,7 @@ export function TopBar({
                   className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#EF3124]" />
-                  <span>Скачать to_be.json</span>
+                  <span>Сценарий To-Be (JSON)</span>
                 </button>
                 <button
                   type="button"
@@ -316,7 +340,7 @@ export function TopBar({
                   className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#6B7280]" />
-                  <span>Скачать исходный As-Is JSON</span>
+                  <span>Процесс As-Is (JSON)</span>
                 </button>
                 <div className="my-1 border-t border-[#E5E7EB]" />
                 <button
@@ -328,7 +352,7 @@ export function TopBar({
                   className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium hover:bg-[#F6F7F8]"
                 >
                   <Printer className="h-3.5 w-3.5 text-[#10B981]" />
-                  <span>Печать / Сохранить PDF</span>
+                  <span>Печать и PDF</span>
                 </button>
               </div>
             )}
@@ -336,38 +360,24 @@ export function TopBar({
 
           {/* Primary Crimson Upload CTA */}
           <InfoTooltip
-            title="Загрузка процесса и сценария"
-            description="Выберите контрольный пример P001–P003, загрузите JSON/CSV или опишите бизнес-процесс обычным текстом."
+            title="Импорт"
+            description="Примеры P001–P003, JSON, CSV или текст."
             align="right"
-            widthClass="w-64"
+            widthClass="hidden sm:block sm:w-64"
           >
             <button
               type="button"
+              aria-label="Импорт"
               onClick={onOpenImport}
               className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#EF3124] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D9261A] lg:px-3.5"
             >
-              <span>Загрузить JSON</span>
-              <Upload className="h-3.5 w-3.5" />
+              <span className="hidden min-[360px]:inline">Импорт</span>
+              <Upload className="h-3.5 w-3.5 min-[360px]:hidden sm:block" />
             </button>
           </InfoTooltip>
         </div>
       </div>
 
-      {/* Mobile Nav Bar */}
-      <div className="flex gap-1 overflow-x-auto border-t border-white/10 px-4 py-1.5 md:hidden">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onChangeTab(item.id)}
-            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium ${
-              activeTab === item.id ? "bg-white/15 text-white" : "text-[#9CA3AF]"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
     </header>
   );
 }

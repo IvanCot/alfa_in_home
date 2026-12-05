@@ -204,11 +204,8 @@ export function ImportModal({
         <div className="flex items-center justify-between border-b border-[#E6E8EC] px-6 py-4">
           <div>
             <h2 className="text-base font-bold text-[#0B0D12]">
-              Загрузка процесса или сценария To-Be
+              Импорт процесса или сценария
             </h2>
-            <p className="text-xs text-[#5C606B]">
-              Строгая проверка по JSON Schema Draft 2020-12 и логическим правилам.
-            </p>
           </div>
           <button
             type="button"
@@ -224,10 +221,10 @@ export function ImportModal({
         <div className="flex flex-wrap gap-1 border-b border-[#E6E8EC] bg-[#F7F8FA] px-6 py-2.5 text-xs">
           {(
             [
-              { id: "process_json", label: "JSON процесса (As-Is)" },
-              { id: "scenario_json", label: "Сценарий To-Be JSON" },
-              { id: "csv", label: "CSV таблица" },
-              { id: "text", label: "Свободный текст" },
+              { id: "process_json", label: "As-Is (JSON)" },
+              { id: "scenario_json", label: "To-Be (JSON)" },
+              { id: "csv", label: "CSV" },
+              { id: "text", label: "Текст" },
             ] as const
           ).map((t) => (
             <button
@@ -254,7 +251,7 @@ export function ImportModal({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-[#5C606B]">Подставить:</span>
+                  <span className="text-[#5C606B]">Примеры</span>
                   {["P001", "P002", "P003"].map((pid) => (
                     <button
                       key={pid}
@@ -277,13 +274,13 @@ export function ImportModal({
                     }}
                     className="cursor-pointer rounded-lg border border-[#EF3124]/30 bg-[#FEECEB] px-2.5 py-1 font-semibold text-[#D9261A] hover:bg-[#EF3124] hover:text-white"
                   >
-                    Тест ошибки валидации
+                    Пример с ошибкой
                   </button>
                 </div>
 
                 <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B0D12] hover:bg-[#F7F8FA]">
                   <FileUp className="h-3.5 w-3.5 text-[#EF3124]" />
-                  <span>Выбрать .json файл</span>
+                  <span>Выбрать JSON</span>
                   <input
                     type="file"
                     accept=".json,application/json"
@@ -297,7 +294,7 @@ export function ImportModal({
                 rows={12}
                 value={processJsonText}
                 onChange={(e) => setProcessJsonText(e.target.value)}
-                placeholder="Вставьте JSON процесса по схеме process.schema.json..."
+                placeholder="JSON по схеме process.schema.json"
                 className="w-full rounded-2xl border border-[#E6E8EC] bg-[#F7F8FA] p-3.5 font-code text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
               />
             </div>
@@ -327,7 +324,7 @@ export function ImportModal({
                 </div>
                 <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B0D12] hover:bg-[#F7F8FA]">
                   <FileUp className="h-3.5 w-3.5 text-[#EF3124]" />
-                  <span>Выбрать .json файл</span>
+                  <span>Выбрать JSON</span>
                   <input
                     type="file"
                     accept=".json,application/json"
@@ -341,7 +338,7 @@ export function ImportModal({
                 rows={12}
                 value={scenarioJsonText}
                 onChange={(e) => setScenarioJsonText(e.target.value)}
-                placeholder="Вставьте JSON сценария по схеме to_be.schema.json..."
+                placeholder="JSON по схеме to_be.schema.json"
                 className="w-full rounded-2xl border border-[#E6E8EC] bg-[#F7F8FA] p-3.5 font-code text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
               />
             </div>
@@ -398,14 +395,14 @@ export function ImportModal({
                 </div>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#EF3124]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {useLlm ? "LLM + авто-валидация (с локальным fallback)" : "Локальный парсер"}
+                  {useLlm ? "LLM с проверкой и локальным резервом" : "Локальный разбор"}
                 </span>
               </div>
               <textarea
                 rows={9}
                 value={freeText}
                 onChange={(e) => setFreeText(e.target.value)}
-                placeholder="Опишите этапы процесса списком или через стрелку ->"
+                placeholder="Перечислите этапы списком или через →"
                 className="w-full rounded-2xl border border-[#E6E8EC] bg-[#F7F8FA] p-3.5 text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
               />
             </div>
@@ -415,7 +412,7 @@ export function ImportModal({
           {errors.length > 0 && (
             <div className="space-y-1.5 rounded-2xl border border-[#EF3124]/30 bg-[#FEECEB] p-3.5 text-xs text-[#B42318]">
               <div className="font-bold text-[#D9261A]">
-                Обнаружены ошибки валидации ({errors.length}):
+                Ошибки импорта ({errors.length}):
               </div>
               {errors.map((err, i) => (
                 <div key={i} className="flex items-start gap-2">

@@ -75,16 +75,16 @@ export function KpiLedgerStrip({
     if (openTrace !== key) return null;
     return (
       <div
-        className={`modal-pop absolute top-full z-40 mt-2 w-80 rounded-2xl bg-[#111214] p-4 text-white shadow-2xl ${
+        className={`modal-pop absolute top-full z-40 mt-2 w-80 max-w-full rounded-2xl bg-[#111214] p-4 text-white shadow-2xl ${
           alignRight ? "right-0" : "left-0"
         }`}
       >
-        <div className="mb-2.5 flex items-center justify-between">
+        <div className="mb-2.5 flex items-center justify-between gap-3">
           <span className="text-xs font-bold text-white">Формула: {title}</span>
           <button
             type="button"
             onClick={() => setOpenTrace(null)}
-            className="cursor-pointer text-[11px] font-medium text-[#9CA3AF] hover:text-white"
+            className="shrink-0 cursor-pointer text-[11px] font-medium text-[#9CA3AF] hover:text-white"
           >
             Закрыть
           </button>
@@ -132,11 +132,13 @@ export function KpiLedgerStrip({
           <div>
             {/* Meta row + Sample Switcher */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 font-code text-xs font-bold text-[#111214]">
-                {activeProcess.process_id}
-              </span>
+              {!samples.some((sample) => sample.process_id === activeProcess.process_id) && (
+                <span className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 font-code text-xs font-bold text-[#111214]">
+                  {activeProcess.process_id}
+                </span>
+              )}
               <span className="text-xs font-medium text-[#6B7280]">
-                Учебный сценарий · {pluralSteps(activeProcess.steps.length)}
+                {pluralSteps(activeProcess.steps.length)}
               </span>
 
               <div className="flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white p-0.5">
@@ -146,6 +148,7 @@ export function KpiLedgerStrip({
                     <button
                       key={s.process_id}
                       type="button"
+                      aria-pressed={active}
                       disabled={loading}
                       onClick={() => onSelectSample(s.process_id)}
                       className={`cursor-pointer rounded-lg px-2 py-0.5 font-code text-[11px] font-semibold transition-colors ${
@@ -199,10 +202,6 @@ export function KpiLedgerStrip({
             <h1 className="mt-3 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#111214] sm:text-[44px]">
               {activeProcess.name}
             </h1>
-
-            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#6B7280]">
-              Сравните активную работу и ожидание по шагам и посмотрите, какие изменения сокращают цикл.
-            </p>
           </div>
 
           {/* Slim Comparison Context Bar */}
@@ -211,13 +210,13 @@ export function KpiLedgerStrip({
             className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 shadow-[0_2px_8px_rgba(17,18,20,0.02)]"
           >
             <InfoTooltip
-              title="Единый контекст сравнения"
-              description="Объём операций в месяц и часовая ставка применяются сразу к As-Is и к To-Be для честного сравнения без искажения исходных цифр."
+              title="Условия сравнения"
+              description="Одинаковые объём и ставка для As-Is и To-Be."
               align="left"
               widthClass="w-72"
             >
               <span className="inline-flex cursor-help items-center gap-1 text-xs font-semibold text-[#6B7280]">
-                <span>Контекст:</span>
+                <span>Условия</span>
                 <Info className="h-3 w-3 text-[#9CA3AF]" />
               </span>
             </InfoTooltip>
@@ -253,7 +252,7 @@ export function KpiLedgerStrip({
               type="submit"
               className="cursor-pointer rounded-lg bg-[#111214] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#272A30]"
             >
-              Ок
+              Применить
             </button>
 
             {context.is_overridden && (
@@ -263,7 +262,7 @@ export function KpiLedgerStrip({
                 className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#FEF5E7] px-2.5 py-1 text-[11px] font-semibold text-[#D97706] hover:bg-[#FDE68A]/60"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>Сброс контекста</span>
+                <span>Сбросить условия</span>
               </button>
             )}
 
@@ -283,9 +282,9 @@ export function KpiLedgerStrip({
         {/* Right: Dark Hero Cycle Card matching mockup */}
         <div className="relative lg:col-span-5">
           <InfoTooltip
-            title="Длительность полного цикла"
-            description="Сумма активного времени и времени ожидания по всем этапам на 1 экземпляр процесса."
-            footer="Нажмите на карточку, чтобы раскрыть пошаговую формулу."
+            title="Длительность цикла"
+            description="Работа и ожидание по всем этапам одной заявки."
+            footer="Нажмите, чтобы открыть формулу."
             align="right"
             widthClass="w-72"
             className="h-full w-full"
@@ -293,6 +292,7 @@ export function KpiLedgerStrip({
           >
             <button
               type="button"
+              aria-expanded={openTrace === "cycle_minutes"}
               onClick={() => setOpenTrace(openTrace === "cycle_minutes" ? null : "cycle_minutes")}
               className="dark-stage relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-7 text-left transition-transform duration-200 hover:-translate-y-0.5"
             >
@@ -344,9 +344,9 @@ export function KpiLedgerStrip({
         {/* Card 1: Active Work */}
         <div className="relative">
           <InfoTooltip
-            title="Активная работа (processing)"
-            description="Суммарное время непосредственной работы исполнителей/сервисов. Напрямую определяет трудозатраты и стоимость."
-            footer="Нажмите, чтобы раскрыть формулу расчёта."
+            title="Активная работа"
+            description="Время сотрудников и сервисов, которое учитывают в трудозатратах."
+            footer="Нажмите, чтобы открыть формулу."
             align="left"
             widthClass="w-72"
             className="h-full w-full"
@@ -354,6 +354,7 @@ export function KpiLedgerStrip({
           >
             <button
               type="button"
+              aria-expanded={openTrace === "active_minutes"}
               onClick={() => setOpenTrace(openTrace === "active_minutes" ? null : "active_minutes")}
               className="editorial-card editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between p-5 text-left"
             >
@@ -389,9 +390,9 @@ export function KpiLedgerStrip({
         {/* Card 2: Waiting */}
         <div className="relative">
           <InfoTooltip
-            title="Время ожидания (waiting)"
-            description="Межоперационные очереди и простои. Увеличивают полный цикл заявки, но не входят в стоимость активного труда."
-            footer="Нажмите, чтобы раскрыть формулу расчёта."
+            title="Ожидание"
+            description="Очереди и простои увеличивают цикл. В стоимость труда входит только активная работа."
+            footer="Нажмите, чтобы открыть формулу."
             align="center"
             widthClass="w-72"
             className="h-full w-full"
@@ -399,6 +400,7 @@ export function KpiLedgerStrip({
           >
             <button
               type="button"
+              aria-expanded={openTrace === "waiting_minutes"}
               onClick={() => setOpenTrace(openTrace === "waiting_minutes" ? null : "waiting_minutes")}
               className="editorial-card editorial-card-interactive flex h-full w-full cursor-pointer flex-col justify-between p-5 text-left"
             >
@@ -435,8 +437,8 @@ export function KpiLedgerStrip({
         <div className="relative">
           <InfoTooltip
             title="Условная валовая экономия (не ROI)"
-            description="Разница месячной стоимости активных трудозатрат As-Is и To-Be. НЕ учитывает CAPEX внедрения, лицензии, API и поддержку (для этого есть вкладка TCO)."
-            footer="Нажмите, чтобы раскрыть точную формулу расчёта."
+            description="Снижение стоимости труда за месяц. Внедрение, лицензии, API и поддержка учитываются в TCO."
+            footer="Нажмите, чтобы открыть формулу."
             align="right"
             widthClass="w-72"
             className="h-full w-full"
@@ -444,6 +446,7 @@ export function KpiLedgerStrip({
           >
             <button
               type="button"
+              aria-expanded={openTrace === "monthly_labor_cost_rub"}
               onClick={() =>
                 setOpenTrace(
                   openTrace === "monthly_labor_cost_rub" ? null : "monthly_labor_cost_rub"
@@ -490,7 +493,7 @@ export function KpiLedgerStrip({
             </div>
           </button>
           </InfoTooltip>
-          {renderInspector("monthly_labor_cost_rub", "Условная стоимость и экономия", true)}
+          {renderInspector("monthly_labor_cost_rub", "Стоимость труда", true)}
         </div>
       </div>
     </section>

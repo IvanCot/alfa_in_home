@@ -305,11 +305,7 @@ export function LabTab({
         model: customModel,
       });
       if (resp.mode_info.mode !== "hybrid_llm") {
-        setChatError(
-          `Нет доступа к LLM: ${
-            resp.mode_info.fallback_reason || "не удалось получить ответ модели"
-          }. Проверьте API-ключ OpenRouter.`
-        );
+        setChatError(resp.mode_info.fallback_reason || "Модель не ответила. Повторите запрос.");
         return;
       }
       setMessages([...nextMessages, { role: "assistant", content: resp.reply }]);
@@ -344,8 +340,8 @@ export function LabTab({
       <div className="fintech-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <div className="flex items-center gap-1 rounded-xl bg-[#F2F3F5] p-1 text-xs">
           <InfoTooltip
-            title="Песочница перестройки графа"
-            description="Экспериментально удаляйте, переставляйте, сливайте или добавляйте этапы без изменения базового снимка As-Is."
+            title="Перестройка графа"
+            description="Меняйте этапы в экспериментальной копии As-Is."
             align="left"
             widthClass="w-72"
           >
@@ -359,12 +355,12 @@ export function LabTab({
               }`}
             >
               <GitMerge className="h-3.5 w-3.5 text-[#EF3124]" />
-              <span>Перестройка графа (To-Be v2)</span>
+              <span>Перестройка графа</span>
             </button>
           </InfoTooltip>
           <InfoTooltip
             title="Диалог с процессом"
-            description="Задавайте вопросы по узким местам, экономии, рискам и политикам автоматизации через LLM с опорой на фактические цифры текущего процесса."
+            description="Вопросы к LLM по показателям, рискам и ограничениям процесса."
             align="left"
             widthClass="w-72"
           >
@@ -378,14 +374,11 @@ export function LabTab({
               }`}
             >
               <MessageSquare className="h-3.5 w-3.5 text-[#EF3124]" />
-              <span>Диалог с процессом</span>
+              <span>Чат</span>
             </button>
           </InfoTooltip>
         </div>
 
-        <span className="rounded-full bg-[#FEF5E7] px-3 py-1 text-[11px] font-semibold text-[#D97706]">
-          Дополнительные возможности (базовый снимок As-Is не изменяется)
-        </span>
       </div>
 
       {subTab === "restructure" ? (
@@ -394,10 +387,10 @@ export function LabTab({
             <div className="flex items-center justify-between border-b border-[#E6E8EC] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-[#0B0D12]">
-                  Песочница перестройки графа (удаление, слияние, перестановка)
+                  Экспериментальный граф
                 </h3>
                 <p className="text-xs text-[#5C606B]">
-                  Эксперимент вне обязательного MVP: проверяйте гипотезы изменения структуры процесса.
+                  Изменения применяются только к эксперименту.
                 </p>
               </div>
               <button
@@ -439,13 +432,14 @@ export function LabTab({
                   <div className="flex items-center gap-1">
                     <InfoTooltip
                       title="Переместить выше"
-                      description="Меняет порядок этапов в экспериментальной цепочке (переносит шаг на одну позицию вверх)."
+                      description="На одну позицию раньше."
                       align="right"
                       widthClass="w-56"
                       disabled={idx === 0}
                     >
                       <button
                         type="button"
+                        aria-label="Переместить выше"
                         disabled={idx === 0}
                         onClick={() => handleMove(idx, -1)}
                         className="cursor-pointer rounded-lg border border-[#E6E8EC] bg-white p-1.5 text-[#5C606B] hover:border-[#0B0D12] hover:text-[#0B0D12] disabled:cursor-not-allowed disabled:opacity-35"
@@ -456,13 +450,14 @@ export function LabTab({
 
                     <InfoTooltip
                       title="Переместить ниже"
-                      description="Меняет порядок этапов в экспериментальной цепочке (переносит шаг на одну позицию вниз)."
+                      description="На одну позицию позже."
                       align="right"
                       widthClass="w-56"
                       disabled={idx === sandboxSteps.length - 1}
                     >
                       <button
                         type="button"
+                        aria-label="Переместить ниже"
                         disabled={idx === sandboxSteps.length - 1}
                         onClick={() => handleMove(idx, 1)}
                         className="cursor-pointer rounded-lg border border-[#E6E8EC] bg-white p-1.5 text-[#5C606B] hover:border-[#0B0D12] hover:text-[#0B0D12] disabled:cursor-not-allowed disabled:opacity-35"
@@ -472,8 +467,8 @@ export function LabTab({
                     </InfoTooltip>
 
                     <InfoTooltip
-                      title="Слить со следующим этапом"
-                      description="Открывает окно настройки объединения: вы сами задаёте процент сокращения активного времени, правило объединения очередей и итоговое название."
+                      title="Объединить со следующим этапом"
+                      description="Задайте название, время работы и правило ожидания."
                       align="right"
                       widthClass="w-64"
                       disabled={idx >= sandboxSteps.length - 1}
@@ -485,19 +480,20 @@ export function LabTab({
                         className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#0B0D12] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#222630] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <GitMerge className="h-3 w-3" />
-                        <span>Слить</span>
+                        <span>Объединить</span>
                       </button>
                     </InfoTooltip>
 
                     <InfoTooltip
                       title="Удалить этап"
-                      description="Исключает этап из экспериментальной цепочки (нельзя удалить единственный оставшийся шаг)."
+                      description="В графе должен остаться хотя бы один этап."
                       align="right"
                       widthClass="w-56"
                       disabled={sandboxSteps.length <= 1}
                     >
                       <button
                         type="button"
+                        aria-label="Удалить этап"
                         disabled={sandboxSteps.length <= 1}
                         onClick={() => handleDeleteStep(idx)}
                         className="cursor-pointer rounded-lg border border-[#EF3124]/25 bg-[#FEECEB] p-1.5 text-[#D9261A] hover:bg-[#EF3124] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
@@ -516,13 +512,13 @@ export function LabTab({
             >
               <div className="min-w-[200px] flex-1">
                 <label className="mb-1 block text-[11px] font-semibold text-[#5C606B]">
-                  Добавить этап в эксперимент
+                  Новый этап
                 </label>
                 <input
                   type="text"
                   value={newStepName}
                   onChange={(e) => setNewStepName(e.target.value)}
-                  placeholder="Название нового этапа..."
+                  placeholder="Название"
                   className="w-full rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3 py-1.5 text-xs text-[#0B0D12] placeholder-[#898E9A] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -564,11 +560,11 @@ export function LabTab({
 
           <div className="fintech-card space-y-3 p-5 lg:col-span-4">
             <h3 className="text-sm font-bold text-[#0B0D12]">
-              Результат перестройки графа
+              Результат эксперимента
             </h3>
             <div className="space-y-2 tabular-nums text-xs">
               <div className="flex justify-between rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] px-3.5 py-2.5">
-                <span className="font-medium text-[#5C606B]">Этапов в цепочке</span>
+                <span className="font-medium text-[#5C606B]">Этапов</span>
                 <span className="font-bold text-[#0B0D12]">
                   {process.steps.length} → {sandboxSteps.length}
                 </span>
@@ -592,7 +588,7 @@ export function LabTab({
                 </span>
               </div>
               <div className="flex justify-between rounded-xl border border-[#0A9E58]/30 bg-[#E7F7EF] px-3.5 py-2.5">
-                <span className="font-bold text-[#0A9E58]">Эксперимент. экономия</span>
+                <span className="font-bold text-[#0A9E58]">Условная экономия</span>
                 <span
                   className={`font-bold ${
                     expSaving >= 0 ? "text-[#0A9E58]" : "text-[#D9261A]"
@@ -602,9 +598,6 @@ export function LabTab({
                 </span>
               </div>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#898E9A]">
-              Параметры каждого слияния (снижение активного времени 1-го и/или 2-го этапа и правило объединения очередей) задаются вами вручную во всплывающем окне кнопки «Слить».
-            </p>
           </div>
         </div>
       ) : (
@@ -612,11 +605,8 @@ export function LabTab({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E8EC] pb-3">
             <div>
               <h3 className="text-sm font-bold text-[#0B0D12]">
-                Диалог с процессом «{process.name}»
+                Чат по процессу «{process.name}»
               </h3>
-              <p className="text-xs text-[#5C606B]">
-                Ответы опираются на фактические данные процесса, формулы KPI и ограничения automation_policy.
-              </p>
             </div>
             {canUseLlmChat && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEECEB] px-3 py-1 text-[11px] font-semibold text-[#D9261A]">
@@ -638,10 +628,10 @@ export function LabTab({
                       </div>
                       <div>
                         <h4 className="text-sm font-bold text-[#0B0D12]">
-                          Нет доступа к LLM
+                          Нужен API-ключ OpenRouter
                         </h4>
                         <p className="mt-1 text-xs leading-relaxed text-[#5C606B]">
-                          Диалог с процессом работает через языковую модель (OpenRouter). Сейчас API-ключ не подключён — если хотите пообщаться с процессом, подключите ключ ниже или в настройках режима в шапке.
+                          Введите ключ здесь или в настройках режима.
                         </p>
                       </div>
                     </div>
@@ -682,7 +672,7 @@ export function LabTab({
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#EF3124] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#D9261A] disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <KeyRound className="h-3.5 w-3.5" />
-                        <span>Подключить ключ и открыть чат</span>
+                        <span>Подключить и открыть чат</span>
                       </button>
                     </form>
                   </>
@@ -697,7 +687,7 @@ export function LabTab({
                           Режим LLM отключён
                         </h4>
                         <p className="mt-1 text-xs leading-relaxed text-[#5C606B]">
-                          API-ключ OpenRouter уже настроен, но сейчас включён локальный детерминированный режим. Включите «Гибрид LLM», чтобы открыть интерактивный диалог по процессу.
+                          Ключ уже задан. Включите гибридный режим для чата.
                         </p>
                       </div>
                     </div>
@@ -711,7 +701,7 @@ export function LabTab({
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B0D12] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#222630]"
                       >
                         <Sparkles className="h-3.5 w-3.5 text-[#EF3124]" />
-                        <span>Включить LLM и открыть чат</span>
+                        <span>Включить и открыть чат</span>
                       </button>
                     </div>
                   </div>
@@ -721,7 +711,7 @@ export function LabTab({
               {/* Compact Grounded Process Info Card */}
               <div className="rounded-2xl border border-[#E6E8EC] bg-white p-5 lg:col-span-5">
                 <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#898E9A]">
-                  Сводка по текущему процессу
+                  Сводка процесса
                 </div>
                 <div className="space-y-2 tabular-nums text-xs">
                   <div className="flex justify-between gap-2 border-b border-[#F2F3F5] pb-1.5">
@@ -738,7 +728,7 @@ export function LabTab({
                     </span>
                   </div>
                   <div className="flex justify-between gap-2 border-b border-[#F2F3F5] pb-1.5">
-                    <span className="text-[#5C606B]">Цикл As-Is (раб + ож)</span>
+                    <span className="text-[#5C606B]">Цикл As-Is</span>
                     <span className="font-semibold text-[#0B0D12]">
                       {fmtMin(evaluation.as_is_kpis.cycle_minutes)} мин (
                       {fmtMin(evaluation.as_is_kpis.active_minutes)} +{" "}
@@ -803,7 +793,7 @@ export function LabTab({
                   </div>
                 ))}
                 {chatLoading && (
-                  <div className="text-xs font-medium text-[#EF3124]">Формирование ответа...</div>
+                  <div className="text-xs font-medium text-[#EF3124]">Готовим ответ…</div>
                 )}
               </div>
 
@@ -857,7 +847,7 @@ export function LabTab({
             <div className="flex items-start justify-between gap-3 border-b border-[#E6E8EC] pb-3">
               <div>
                 <h3 id="merge-modal-title" className="text-base font-extrabold text-[#0B0D12]">
-                  Настройка слияния этапов
+                  Объединение этапов
                 </h3>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="rounded-lg bg-[#F2F3F5] px-2 py-0.5 font-semibold text-[#0B0D12]">
@@ -897,7 +887,7 @@ export function LabTab({
               {/* Active Work Hypothesis */}
               <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-3">
                 <div className="mb-2 font-semibold text-[#0B0D12]">
-                  Гипотеза по активному времени
+                  Активное время
                 </div>
                 <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#E6E8EC]/80 p-0.5 text-[11px]">
                   <button
@@ -1000,7 +990,7 @@ export function LabTab({
                       className="w-28 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 tabular-nums text-xs font-bold text-[#0B0D12]"
                     />
                     <span className="text-[11px] text-[#5C606B]">
-                      мин суммарной активной работы нового этапа
+                      мин работы нового этапа
                     </span>
                   </div>
                 )}
@@ -1009,7 +999,7 @@ export function LabTab({
               {/* Waiting Queue Hypothesis */}
               <div className="rounded-xl border border-[#E6E8EC] bg-[#F7F8FA] p-3">
                 <div className="mb-2 font-semibold text-[#0B0D12]">
-                  Правило по времени ожидания (очередям)
+                  Как считать ожидание
                 </div>
                 <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#E6E8EC]/80 p-0.5 text-[11px]">
                   <button
@@ -1032,7 +1022,7 @@ export function LabTab({
                         : "text-[#5C606B]"
                     }`}
                   >
-                    Снять очередь (max)
+                    Взять большее время
                   </button>
                   <button
                     type="button"

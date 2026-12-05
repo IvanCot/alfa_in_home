@@ -409,6 +409,8 @@ export default function App() {
               analysis={analysis}
               analyzing={analyzing}
               useLlm={useLlm}
+              selectedStepId={selectedStepId}
+              onSelectStep={setSelectedStepId}
               onRunAnalysis={(withLlm) => {
                 setUseLlm(withLlm);
                 if (asIsProcess) runAnalysis(asIsProcess, withLlm, comparisonContext);
