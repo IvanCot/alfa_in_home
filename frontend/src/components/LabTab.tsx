@@ -78,6 +78,7 @@ export function LabTab({
   const [mergeIdx, setMergeIdx] = useState<number | null>(null);
   const [mergeName, setMergeName] = useState("");
   const [mergeProcMode, setMergeProcMode] = useState<MergeProcMode>("percent");
+  const [mergeFirstReductionPct, setMergeFirstReductionPct] = useState("0");
   const [mergeSecondReductionPct, setMergeSecondReductionPct] = useState("0");
   const [mergeManualProc, setMergeManualProc] = useState("0");
   const [mergeWaitMode, setMergeWaitMode] = useState<MergeWaitMode>("sum");
@@ -150,6 +151,7 @@ export function LabTab({
     setMergeIdx(idx);
     setMergeName(`${a.name} + ${b.name}`);
     setMergeProcMode("percent");
+    setMergeFirstReductionPct("0");
     setMergeSecondReductionPct("0");
     setMergeManualProc(String(Number((a.processing_min + b.processing_min).toFixed(2))));
     setMergeWaitMode("sum");
@@ -165,24 +167,26 @@ export function LabTab({
       ? sandboxSteps[mergeIdx + 1]
       : null;
 
-  const parsedPct = (() => {
-    const raw = parseFloat(mergeSecondReductionPct);
+  const clampPct = (val: string) => {
+    const raw = parseFloat(val);
     if (Number.isNaN(raw)) return 0;
     return Math.min(100, Math.max(0, raw));
-  })();
+  };
+
+  const parsedFirstPct = clampPct(mergeFirstReductionPct);
+  const parsedSecondPct = clampPct(mergeSecondReductionPct);
+
+  const computedProcA = mergeStepA
+    ? Math.max(0, Number((mergeStepA.processing_min * (1 - parsedFirstPct / 100)).toFixed(2)))
+    : 0;
+  const computedProcB = mergeStepB
+    ? Math.max(0, Number((mergeStepB.processing_min * (1 - parsedSecondPct / 100)).toFixed(2)))
+    : 0;
 
   const computedProc = (() => {
     if (!mergeStepA || !mergeStepB) return 0;
     if (mergeProcMode === "percent") {
-      return Math.max(
-        0,
-        Number(
-          (
-            mergeStepA.processing_min +
-            mergeStepB.processing_min * (1 - parsedPct / 100)
-          ).toFixed(2)
-        )
-      );
+      return Number((computedProcA + computedProcB).toFixed(2));
     }
     const raw = parseFloat(mergeManualProc);
     return Number.isNaN(raw) || raw < 0 ? 0 : Number(raw.toFixed(2));
@@ -223,8 +227,12 @@ export function LabTab({
 
     const procDesc =
       mergeProcMode === "percent"
-        ? parsedPct > 0
-          ? `сокращение дублирующей работы 2-го этапа на ${parsedPct}%`
+        ? parsedFirstPct > 0 && parsedSecondPct > 0
+          ? `сокращение активной работы: 1-й этап −${parsedFirstPct}%, 2-й этап −${parsedSecondPct}%`
+          : parsedFirstPct > 0
+          ? `сокращение активной работы 1-го этапа на ${parsedFirstPct}%`
+          : parsedSecondPct > 0
+          ? `сокращение активной работы 2-го этапа на ${parsedSecondPct}%`
           : "без сокращения активной работы (0%)"
         : `ручная оценка активного времени (${fmtMin(computedProc)} мин)`;
 
@@ -595,7 +603,7 @@ export function LabTab({
               </div>
             </div>
             <p className="text-[11px] leading-relaxed text-[#898E9A]">
-              Параметры каждого слияния (снижение активного времени второго этапа и правило объединения очередей) задаются вами вручную во всплывающем окне кнопки «Слить».
+              Параметры каждого слияния (снижение активного времени 1-го и/или 2-го этапа и правило объединения очередей) задаются вами вручную во всплывающем окне кнопки «Слить».
             </p>
           </div>
         </div>
@@ -901,7 +909,7 @@ export function LabTab({
                         : "text-[#5C606B]"
                     }`}
                   >
-                    % снижения 2-го этапа
+                    % снижения по этапам
                   </button>
                   <button
                     type="button"
@@ -917,37 +925,69 @@ export function LabTab({
                 </div>
 
                 {mergeProcMode === "percent" ? (
-                  <div className="mt-2.5 space-y-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {MERGE_PCT_PRESETS.map((pct) => (
-                        <button
-                          key={pct}
-                          type="button"
-                          onClick={() => setMergeSecondReductionPct(pct)}
-                          className={`cursor-pointer rounded-lg border px-2.5 py-1 tabular-nums text-[11px] font-semibold transition-colors ${
-                            mergeSecondReductionPct === pct
-                              ? "border-[#0B0D12] bg-[#0B0D12] text-white"
-                              : "border-[#E6E8EC] bg-white text-[#0B0D12] hover:border-[#0B0D12]"
-                          }`}
-                        >
-                          {pct === "0" ? "0% (без эф.)" : `−${pct}%`}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="1"
-                        value={mergeSecondReductionPct}
-                        onChange={(e) => setMergeSecondReductionPct(e.target.value)}
-                        className="w-24 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 tabular-nums text-xs font-bold text-[#0B0D12]"
-                      />
-                      <span className="text-[11px] text-[#5C606B]">
-                        % сокращения дублирующей работы этапа «{mergeStepB.name}»
-                      </span>
-                    </div>
+                  <div className="mt-2.5 space-y-2.5">
+                    {(
+                      [
+                        {
+                          key: "first",
+                          title: `1-й этап: ${mergeStepA.name}`,
+                          baseMin: mergeStepA.processing_min,
+                          resultMin: computedProcA,
+                          value: mergeFirstReductionPct,
+                          onChange: setMergeFirstReductionPct,
+                        },
+                        {
+                          key: "second",
+                          title: `2-й этап: ${mergeStepB.name}`,
+                          baseMin: mergeStepB.processing_min,
+                          resultMin: computedProcB,
+                          value: mergeSecondReductionPct,
+                          onChange: setMergeSecondReductionPct,
+                        },
+                      ] as const
+                    ).map((item) => (
+                      <div
+                        key={item.key}
+                        className="rounded-lg border border-[#E6E8EC] bg-white p-2.5"
+                      >
+                        <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+                          <span className="truncate font-semibold text-[#0B0D12]">
+                            {item.title}
+                          </span>
+                          <span className="shrink-0 tabular-nums font-bold text-[#0B0D12]">
+                            {fmtMin(item.baseMin)} → {fmtMin(item.resultMin)} мин
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="1"
+                              value={item.value}
+                              onChange={(e) => item.onChange(e.target.value)}
+                              className="w-16 rounded-lg border border-[#E6E8EC] bg-[#F7F8FA] px-2 py-1 tabular-nums text-xs font-bold text-[#0B0D12] focus:border-[#0B0D12] focus:bg-white focus:outline-none"
+                            />
+                            <span className="text-[11px] font-semibold text-[#5C606B]">%</span>
+                          </div>
+                          {MERGE_PCT_PRESETS.map((pct) => (
+                            <button
+                              key={pct}
+                              type="button"
+                              onClick={() => item.onChange(pct)}
+                              className={`cursor-pointer rounded-lg border px-2 py-1 tabular-nums text-[11px] font-semibold transition-colors ${
+                                item.value === pct
+                                  ? "border-[#0B0D12] bg-[#0B0D12] text-white"
+                                  : "border-[#E6E8EC] bg-[#F7F8FA] text-[#0B0D12] hover:border-[#0B0D12] hover:bg-white"
+                              }`}
+                            >
+                              {pct === "0" ? "0%" : `−${pct}%`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="mt-2.5 flex items-center gap-2">
