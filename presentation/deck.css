@@ -616,6 +616,56 @@ body.mnm-deck {
   font-weight: 600;
 }
 
+.mnm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mnm-jury-table {
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mnm-jury-table th,
+.mnm-jury-table td {
+  padding: 9px 10px;
+}
+
+.mnm-jury-table tbody th {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-2);
+}
+
+.mnm-jury-table th:not(:first-child),
+.mnm-jury-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mnm-jury-result {
+  margin: 18px 0 6px;
+  color: var(--text-1);
+  font-size: 22px;
+}
+
+.mnm-jury-result strong {
+  color: #6ee7b7;
+}
+
+.mnm-jury-checks {
+  margin: 20px 0 0;
+  color: var(--text-2);
+  font-size: 19px;
+}
+
 code {
   font-family: var(--font-mono);
   font-size: 0.9em;
